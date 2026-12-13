@@ -1,9 +1,28 @@
 <script setup lang="ts">
 import DefaultTheme from 'vitepress/theme'
 import { useData } from 'vitepress'
+import { watch } from 'vue'
 
 const { Layout } = DefaultTheme
-const { frontmatter, lang } = useData()
+const { frontmatter, lang, page } = useData()
+
+watch(
+  () => page.value.relativePath,
+  (_, __, onCleanup) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const content = document.querySelector('#VPContent > .VPPage, #VPContent .VPDoc .content-container')
+    const transition = content?.animate(
+      [
+        { opacity: 0, transform: location.hash ? 'none' : 'translateY(10px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 220, easing: 'cubic-bezier(.2, .75, .25, 1)' },
+    )
+    onCleanup(() => transition?.cancel())
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>

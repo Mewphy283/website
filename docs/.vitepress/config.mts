@@ -7,6 +7,7 @@ import { katex } from '@mdit/plugin-katex'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const SITE_URL = 'https://www.weyl-lang.org'
+let searchModule: string | undefined
 
 const weylGrammar = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, './weyl.tmLanguage.json'), 'utf-8'),
@@ -106,8 +107,11 @@ export default defineConfig({
     ['meta', { name: 'twitter:card', content: 'summary' }],
   ],
 
-  transformHead({ pageData }) {
+  transformHead({ pageData, siteData }) {
     const head: HeadConfig[] = []
+    if (searchModule && pageData.frontmatter.layout !== false) {
+      head.push(['link', { rel: 'modulepreload', href: siteData.base + searchModule }])
+    }
     const canonicalPath = pageData.relativePath
       .replace(/((^|\/)index)?\.md$/, '$2')
       .replace(/^\//, '')
@@ -250,7 +254,20 @@ export default defineConfig({
   },
 
   vite: {
-    plugins: [tailwindcss() as any],
+    plugins: [
+      tailwindcss() as any,
+      {
+        name: 'weyl-preload-search',
+        apply: (_, env) => env.command === 'build' && !env.isSsrBuild,
+        generateBundle(_, bundle) {
+          for (const chunk of Object.values(bundle)) {
+            if (chunk.type === 'chunk' && chunk.name === 'VPLocalSearchBox') {
+              searchModule = chunk.fileName
+            }
+          }
+        },
+      },
+    ],
     resolve: {
       alias: {
         '@theme': fileURLToPath(new URL('./theme', import.meta.url)),
