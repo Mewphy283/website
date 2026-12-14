@@ -48,6 +48,12 @@ Buffers are planar, in the same layout the MLIR backend uses: `[v]`, `[re, im]`,
 pub struct Dd { pub hi: f64, pub lo: f64 }   // same layout as C's struct { double hi, lo; }
 ```
 
+### Tensor contractions
+
+`TensorProgram::plan` orders the pairwise contractions of up to six inputs. It tries every order, keeps in each intermediate only the axes still needed later, and chooses intermediate layouts by coordinate descent over axis permutations. Each step gets a register tiling of rows by lanes, with lanes paired into `F64X2` vectors; an operand constant along the lane axis is broadcast, and one without the row axis is shared by all rows. A machine model charges loads, arithmetic, loop overhead and the add latency of each reduction iteration; the planner minimizes this cost, then scratch space. The JIT emits each tiling with strength-reduced pointers, unrolls short reductions and merges adjacent loops that every tensor traverses as one strided run.
+
+The one-site DMRG action $y_{lsr} = \sum L_{lwk} W_{wstv} R_{rvq} x_{ktq}$ runs at about 20–28 GFLOP/s across bond dimensions 4–128. `cargo test -p weyl-jit-clif --lib --release mpo_contraction_performance -- --ignored --nocapture` times it.
+
 ### Determinism and threads
 
 Terms are added in kernel order with plain IEEE operations, with no reassociation and no fusion across terms. A real `f64` kernel therefore returns exactly what `TirKernel::apply_matvec_f64` returns. The tensor, affine and series kernels perform their reference evaluators' operations in the same order.

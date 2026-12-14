@@ -93,7 +93,7 @@ pub enum TirKernel {
 | `SeriesTable` | `@name(x: f64) -> f64` | Horner's rule over a constant table |
 | `MultiSeriesTable`, `OperatorSeries` | `@name(xs: memref<?xf64>) -> f64` | Term by term, monomials by repeated multiplication |
 | `AffineMap` | `@name(in, out: memref<?xf64>)` | CSR rows over constant column and coefficient tables |
-| `Tensor` | `@name(in, out: memref<?xf64>)` | The program's contraction steps in order, with intermediate buffers allocated and released inside the call |
+| `Tensor` | `@name(in, out, scratch: memref<?xf64>)` | The planned contraction steps in order. Each step follows its register tiling as loops, with the lane axis innermost. Intermediates lie back to back in the caller's `scratch` of `TensorProgram::scratch_len` elements; nothing is allocated inside the call |
 
 Floating-point operations are emitted in the order of the `weyl-tir` reference evaluators, and every `f64` constant is printed as its IEEE 754 bit pattern, so results agree **bit for bit**. A sector basis is limited to 63 qubits. The error tag stays on the `TirKernel` and in the artifact metadata, not in the MLIR text: compiled code is a numerical backend and never produces an `Exact` value.
 

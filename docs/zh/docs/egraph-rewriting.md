@@ -211,3 +211,5 @@ pub struct NormalKey {
 $$T = \big(X_{(0,0),d} \, Z_{(1,0),h}\big) \cdot \big(Y_{(0,0),d}\big)$$
 
 在入图与饱和阶段，`ENode::Word([X@0,0,d, Z@1,0,h, Y@0,0,d])` 进入 E-Graph 后，`sort-disjoint` 先将异格点因子重排为 `[X@0,0,d, Y@0,0,d, Z@1,0,h]`，继而 `pauli-mul` 将同格点 `X·Y` 归约为 `I1(Z@0,0,d)`，再由 `phase-flatten` 将 `i` 提到最外层得到 `I1(Word([Z@0,0,d, Z@1,0,h]))`。随后的提取与轨道规范化阶段中，代价函数选出支撑长度为 2（而非 3）的最简字 `i · Z@0,0,d Z@1,0,h`，`phase-fold` 将因子 $i$ 折叠进模板复系数并记录完整的 `ProofStep` 序列。最后，`verify_sir_equivalence` 独立计算原模板与新模板的 `canonical_word` 与 `ParamPoly`，确认两者完全相等且 `Herm` 标签一致后，置 `verified = true` 并放行进入 KIR 下沉。
+
+`weylc run` 在调度前对每个哈密顿量拆分（模型本身，或每个 pCUT 展开各自的拆分）执行一次上述流程。候选只有在核验器确认、且模板数与因子代价不超过输入时才会采用，否则保留输入。JSON 报告在 `pipeline.rewrites` 下记录每份证明，以展开名为键；没有展开时键为 `model`。`dump-ir --emit sir` 与独立的 ED 预言机使用 HIR 的直接下沉结果。

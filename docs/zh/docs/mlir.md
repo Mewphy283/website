@@ -93,7 +93,7 @@ pub enum TirKernel {
 | `SeriesTable` | `@name(x: f64) -> f64` | 在常量表上做 Horner 求值 |
 | `MultiSeriesTable`、`OperatorSeries` | `@name(xs: memref<?xf64>) -> f64` | 逐项求和，单项式用连乘 |
 | `AffineMap` | `@name(in, out: memref<?xf64>)` | 在常量列号与系数表上逐行做 CSR |
-| `Tensor` | `@name(in, out: memref<?xf64>)` | 依次执行程序的收缩步骤，中间缓冲区在调用内分配与释放 |
+| `Tensor` | `@name(in, out, scratch: memref<?xf64>)` | 依次执行规划好的收缩步骤；每一步按其寄存器分块生成循环，lane 轴在最内层。中间结果依次存放在调用方提供的 `scratch` 中（`TensorProgram::scratch_len` 个元素），调用内不分配内存 |
 
 浮点运算按 `weyl-tir` 参考求值器的顺序发出，每个 `f64` 常量都以 IEEE 754 位模式打印，因此结果**逐位相同**。扇区基最多 63 个量子比特。误差标签保留在 `TirKernel` 与制品元数据中，不写入 MLIR 文本：编译出的代码只是数值后端，永不产生 `Exact` 值。
 

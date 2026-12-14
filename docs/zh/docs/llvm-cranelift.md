@@ -48,6 +48,12 @@ pub struct CompiledMatVec {
 pub struct Dd { pub hi: f64, pub lo: f64 }   // 与 C 的 struct { double hi, lo; } 布局相同
 ```
 
+### 张量收缩
+
+`TensorProgram::plan` 为至多六个输入安排两两收缩的顺序：遍历所有顺序，每个中间张量只保留之后仍需要的轴，并在轴排列上做坐标下降选择中间布局。每一步得到一个“行 × lane”的寄存器分块，lane 两两组成 `F64X2` 向量；沿 lane 轴不变的操作数被广播，不含行轴的操作数被所有行共享。机器模型计入载入、算术、循环开销以及每次归约迭代的加法延迟；规划器先最小化该成本，再最小化暂存空间。JIT 用强度削减后的指针生成每个分块，展开短归约，并把每个张量都按同一跨步连续遍历的相邻循环合并为一层。
+
+单点 DMRG 作用 $y_{lsr} = \sum L_{lwk} W_{wstv} R_{rvq} x_{ktq}$ 在键维 4–128 上约为 20–28 GFLOP/s。用 `cargo test -p weyl-jit-clif --lib --release mpo_contraction_performance -- --ignored --nocapture` 计时。
+
 ### 确定性与线程
 
 各项按内核顺序以普通 IEEE 运算相加，不重结合、不跨项融合，因此实 `f64` 内核的结果与 `TirKernel::apply_matvec_f64` 完全相同；张量、仿射与级数内核也按参考求值器的顺序执行运算。

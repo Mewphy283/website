@@ -92,7 +92,7 @@ Besides finite-group ribbon identities, `weyl-lean` checks string-diagram chains
 
 ### String-Diagram Chains
 
-Implemented across `weylc diagram`, `weyl-egraph::diagram`, and `weyl-lean::diagram`, a theory of string diagrams consists of a signature (objects and generators), rewrite rules, statements, and interpretations. A diagram is stored in layers, each representing a node between wires, with its open hypergraph maintained as a derived view. Only two kinds of step exist: exchanging two layers whose nodes share no wire, and replacing an occurrence of one side of a rule by the other. For a braided signature, the braiding laws (cancellation, naturality in every generator and crossing—and hence Yang–Baxter) are generated as rules. A proof is a list of steps, found by bidirectional search or proposed from outside, and always replayed. Each step exports as three `calc` lines in Mathlib's `MonoidalCategory` / `BraidedCategory`—regroup with `monoidal`, rewrite with the hypothesis, `whisker_exchange`, or a naturality lemma, and flatten with `monoidal`—and Lean's kernel checks the chain.
+Implemented across `weylc diagram`, `weyl-egraph::diagram`, and `weyl-lean::diagram`, a theory of string diagrams consists of a signature (objects and generators), rewrite rules, statements, and interpretations. A diagram is stored in layers, each representing a node between wires, with its open hypergraph maintained as a derived view. Only two kinds of step exist: exchanging two layers whose nodes share no wire, and replacing an occurrence of one side of a rule by the other. For a braided signature, the braiding laws (cancellation, naturality in every generator and crossing—and hence Yang–Baxter) are generated as rules. A proof is a list of steps, found automatically or proposed from outside, and always replayed. Every goal that survives the model checks reports the strategy used. Repeated applications of one binary generator are re-bracketed directly, by exchanges and any permitted associativity equation in either orientation; every other goal goes to e-graph search, guided by layer displacement or strand diameter. `--egraph` forces e-graph search. Each step exports as three `calc` lines in Mathlib's `MonoidalCategory` / `BraidedCategory`—regroup with `monoidal`, rewrite with the hypothesis, `whisker_exchange`, or a naturality lemma, and flatten with `monoidal`—and Lean's kernel checks the chain.
 
 ```text
 $ weylc diagram examples/lagrangian_algebra.wdiag --lean
@@ -100,6 +100,7 @@ instance electric: a model (every rule holds exactly)
 instance fermionic: NOT a model, it violates comm; not used
 theorem inner_swap: PROVED for every braided monoidal category: 3 step(s) using assoc, comm,
                     checked by Lean (axioms: propext, Classical.choice, Quot.sound); holds in electric
+  strategy e-graph with strand diameter
       A ⊗ β[A,A] ; mu ⊗ A ; mu
     = A ⊗ β[A,A] ; A ⊗ mu ; mu   [assoc]
     = A ⊗ mu ; mu   [comm]
@@ -107,7 +108,7 @@ theorem inner_swap: PROVED for every braided monoidal category: 3 step(s) using 
 theorem false_unit: REFUTED: the two sides differ in the model electric
 ```
 
-In *instance mode* (`weyl-topo::fusion`), the same diagrams are evaluated exactly over $\mathbb{Q}(\zeta_n)$ in a multiplicity-free braided fusion category given by its $F$ and $R$ symbols (built in: Fibonacci, Ising, semion, $\mathbb{Z}_N$, $D(\mathbb{Z}_N)$; the pentagon and both hexagons are verified before the data is used). Objects may be direct sums of simple objects, so an algebra such as $A = 1 \oplus e$ in the toric code is an interpretation, and a statement is tested in every model before a proof is sought. Not covered are fusion multiplicities, non-abelian $D(G)$ data, duals (cups and caps) as built-in structure, and e-graph saturation—the search is a bounded breadth-first one.
+In *instance mode* (`weyl-topo::fusion`), the same diagrams are evaluated exactly over $\mathbb{Q}(\zeta_n)$ in a multiplicity-free braided fusion category given by its $F$ and $R$ symbols (built in: Fibonacci, Ising, semion, $\mathbb{Z}_N$, $D(\mathbb{Z}_N)$; the pentagon and both hexagons are verified before the data is used). Objects may be direct sums of simple objects, so an algebra such as $A = 1 \oplus e$ in the toric code is an interpretation, and a statement is tested in every model before a proof is sought. Not covered are fusion multiplicities, non-abelian $D(G)$ data, and duals (cups and caps) as built-in structure.
 
 ### $\lambda_{\mathrm{Weyl}}$ Metatheory <Badge type="warning" text="Draft" />
 
