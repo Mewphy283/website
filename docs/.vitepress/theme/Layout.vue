@@ -2,9 +2,11 @@
 import DefaultTheme from 'vitepress/theme'
 import { useData } from 'vitepress'
 import { watch } from 'vue'
+import { useLocale } from './composables/useLocale'
 
 const { Layout } = DefaultTheme
-const { frontmatter, lang, page } = useData()
+const { frontmatter, page } = useData()
+const { pick } = useLocale()
 
 watch(
   () => page.value.relativePath,
@@ -29,18 +31,21 @@ watch(
   <Layout>
     <template #doc-before>
       <header
-        v-if="frontmatter.title && frontmatter.group"
+        v-if="frontmatter.title && (frontmatter.group || frontmatter.date)"
         class="mb-7 pb-5 border-b"
         style="border-color: var(--border-subtle);"
       >
         <div
+          v-if="frontmatter.group || frontmatter.status === 'draft'"
           class="font-mono-code text-xs uppercase tracking-wider mb-2"
           style="color: var(--accent);"
         >
-          {{ frontmatter.group }}
-          <span v-if="frontmatter.subgroup"> · {{ frontmatter.subgroup }}</span>
+          <template v-if="frontmatter.group">
+            {{ frontmatter.group }}
+            <span v-if="frontmatter.subgroup"> · {{ frontmatter.subgroup }}</span>
+          </template>
           <span v-if="frontmatter.status === 'draft'" class="draft-badge">
-            {{ lang.startsWith('zh') ? '设计稿' : 'Draft' }}
+            {{ pick({ zh: '设计稿', en: 'Draft' }) }}
           </span>
         </div>
         <h1

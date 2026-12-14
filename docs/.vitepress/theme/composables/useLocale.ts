@@ -18,6 +18,21 @@ export function useLocale() {
   const isZh = computed(() => locale.value === 'zh')
   const prefix = computed(() => `/${locale.value}`)
 
+  const dateFormatter = computed(
+    () =>
+      new Intl.DateTimeFormat(isZh.value ? 'zh-CN' : 'en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+      }),
+  )
+
+  function formatDate(value: string | Date): string {
+    const date = typeof value === 'string' ? new Date(value) : value
+    return dateFormatter.value.format(date)
+  }
+
   function pick<T>(pair: Bilingual<T>): T {
     return pair[locale.value]
   }
@@ -32,6 +47,7 @@ export function useLocale() {
     isZh,
     prefix,
     pick,
+    formatDate,
     withBaseLocale,
   }
 }

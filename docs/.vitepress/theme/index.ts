@@ -4,6 +4,7 @@ import Layout from './Layout.vue'
 import HomePage from './components/HomePage.vue'
 import DownloadPage from './components/DownloadPage.vue'
 import ExamplesPage from './components/ExamplesPage.vue'
+import BlogPage from './components/BlogPage.vue'
 import './custom.css'
 
 export default {
@@ -13,5 +14,6 @@ export default {
     app.component('HomePage', HomePage)
     app.component('DownloadPage', DownloadPage)
     app.component('ExamplesPage', ExamplesPage)
+    app.component('BlogPage', BlogPage)
   },
 } satisfies Theme

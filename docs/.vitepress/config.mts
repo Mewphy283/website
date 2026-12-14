@@ -144,6 +144,7 @@ export default defineConfig({
           { text: 'Download', link: '/en/download' },
           { text: 'Examples', link: '/en/examples' },
           { text: 'Documents', link: '/en/docs/getting-started', activeMatch: '^/en/docs/' },
+          { text: 'Blog', link: '/en/blog/', activeMatch: '^/en/blog/' },
         ],
         sidebar: {
           '/en/docs/': enSidebar,
@@ -170,6 +171,7 @@ export default defineConfig({
           { text: '下载', link: '/zh/download' },
           { text: '示例', link: '/zh/examples' },
           { text: '文档', link: '/zh/docs/getting-started', activeMatch: '^/zh/docs/' },
+          { text: '博客', link: '/zh/blog/', activeMatch: '^/zh/blog/' },
         ],
         sidebar: {
           '/zh/docs/': zhSidebar,
