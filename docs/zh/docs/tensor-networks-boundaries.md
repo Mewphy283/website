@@ -86,9 +86,11 @@ theorem for all G, K :  [A_v^K, T_l^K] = 0
         falsify on G ∈ {ℤ₂, S₃, D₄}
 ```
 
+同一模型可以定义多个边界哈密顿量。在凝聚或柱面简并度声明末尾写 `under H`，即可指定要检验的微观边界项。例如，`claim ∂Λ condenses 𝒜(K) : Lagrangian algebra of 𝒞 under H` 选取上面的 `H`。
+
 ### 从带状算符一致性条件反解边界（`ribbon_boundary.weyl`）
 
-除了验证手写边界项，Weyl 还能在 $|G|^2$ 维带状算符代数 $\mathrm{Ribbon}(G)$（基 $F[g, h]$ 满足乘法 $F[g,h]F[g',h'] = \delta_{g,g'}F[g,hh']$、$S[F[g,h]] = F[h,g^{-1}]$、$T[F[g,h]] = F[g,gh]$）上直接**反解全部有能隙边界**：
+`Ribbon(G)` 默认使用固定通量乘法。两个基元的通量标签相同时，保留该标签并按顺序相乘第二个标签。通量不同时，乘积为零。下面的方程要求解满足幂等性、真空条件与模变换不变性的系数。
 
 ```weyl
 model  boundaries of the quantum double D(G) from the consistency conditions
@@ -99,9 +101,11 @@ given  a : unknown coefficients of Ribbon(G)
 solve for a such that  a a = a,  a Ω = Ω,  S[a] = a,  T[a] = a   modulo G   for G ∈ {ℤ₂, S₃}
 ```
 
-`weyl-num` 先在 $\mathbb{Q}(\zeta_{\exp(G)})$ 上消去全部线性约束（$a \Omega = \Omega$、$S[a] = a$、$T[a] = a$），再对分圆多项式 $\Phi_n(z)$ 的全部 $\varphi(n)$ 个模素数根分别求 Gröbner 基，通过 Vandermonde 插值与 CRT 还原精确理想，最后按 $G$-共轭分轨道——在 Exact 层精确复现 $D(\mathbb{Z}_2)$ 的 2 类、$D(\mathbb{Z}_2 \times \mathbb{Z}_2)$ 的 6 类以及 $D(S_3)$ 的 4 类边界解。
+`modulo G` 将共轭的解归为同一轨道。例如，S₃ 的三个二阶子群互相共轭，对应的投影子可以各不相同。求解器报告的完备性只针对列出的方程。
 
-需要强调的是，`modulo G` 绝不会在求解**之前**把未知量强行限制到 $G$-不变子空间 $V^G$：对 $D(S_3)$ 而言，三个 $\mathbb{Z}_2$ 子群对应的边界在共轭作用下构成长度为 3 的轨道，单点并非 $S_3$-不变量，其算术平均也不满足幂等方程 $a^2 = a$。`weyl-num` 先求完整代数簇、在 $\mathbb{Q}(\zeta_n)$ 上验证理想双向包含与全部 S-polynomial 约化为零，再输出 `Solutions { components, complete: bool }`；若出现正维连续解族（例如差一个规范变换的投影子族），编译器发出 `W0376` 警告并显式报告该分量的维数与稳定子。
+### 固定通量与端点复合
+
+运行 `weylc run examples/ribbon_composition.weyl`，比较同一个子群投影子 `A[K]` 在两种乘法下的作用。对 S₃ 的二阶子群 K，`Ribbon(G, fixed)` 的结果 `p` 在 g ∈ K 时有非零的 `F[g,t]` 系数，而 `Ribbon(G, endpoint)` 的结果 `q` 要求 t⁻¹gt ∈ K。先比较系数，再看环面基态投影，两者满足 `ground[p] = ground[q]`。
 
 ### $D(S_3)$ 柱面基态简并度矩阵
 

@@ -139,7 +139,7 @@ $ cargo run -p weyl-mlir --example emit                                 # 一个
 
 ## 预先编译（`weylc compile`）
 
-`weylc compile` 在以 `mlir` 特性构建 `weylc` 时可用。它需要同一 LLVM 安装中的 `mlir-opt`、`mlir-translate` 与 `clang`（依次在 `/usr/lib/llvm-N/bin` 中从新到旧查找，再查 `PATH`，或由 `--toolchain DIR` 指定）：
+启用 `mlir` 特性即可使用 `weylc compile` 的 LLVM 后端。它需要同一 LLVM 安装中的 `mlir-opt`、`mlir-translate` 与 `clang`（依次在 `/usr/lib/llvm-N/bin` 中从新到旧查找，再查 `PATH`，或由 `--toolchain DIR` 指定）：
 
 ```console
 $ weylc compile examples/hubbard_dimer_sw.weyl --order 4 -o hubbard.so

@@ -82,6 +82,15 @@ E-Graph 内部饱和由三条核心规则驱动。`pauli-mul` 负责合并相邻
 | `merge-coeff` / `factor-scalar` | 模型级 SIR | 合并相同规范字的模板系数，或提取公共标量因子减少下沉项数 |
 | `external-candidate` | MCP 沙盒 | 来自外部或 LLM `weyl.rewrite.propose` 的未信任候选改写 |
 
+### 搜索重写规则顺序
+
+启用 `mlir` 特性后，`evolve` 可以在同一份 SIR 上比较多种规则顺序。它会核验候选重写，再比较所选顺序与默认顺序生成的数值内核、级数和观测量。输出文件是规则名组成的 JSON 数组，可由 `run` 直接读取。
+
+```sh
+weylc evolve examples/toric_boundary.weyl -o rules.json
+weylc run examples/toric_boundary.weyl --rule-priority rules.json
+```
+
 ## 代价函数与 SIR $\to$ KIR / TIR 最优提取
 
 饱和终止后，`egg::Extractor` 在每个等价类上递归求解最小代价代表元。不同下游后端只需替换 `CostFunction` 实现，即可从同一个饱和 E-Graph 中提取各自最优的表达，彻底规避阶段排序冲突：
@@ -161,7 +170,7 @@ pub struct NormalKey {
 
 ```json
 {
-  "schema": "weyl.action",
+  "schema": "weyl.action/v1",
   "kind": "rewrite.propose",
   "graph": "toric_boundary@a1b2c3",
   "rule": "external-candidate",

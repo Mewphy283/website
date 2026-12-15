@@ -6,7 +6,7 @@ subgroup: 代码生成
 order: 20
 ---
 
-Weyl 的数值代码在三处运行。**Cranelift JIT**（`weyl-jit-clif`）在毫秒级编译任意 `TirKernel`，不依赖系统工具链。有设备时，大型 Krylov 与批量循环经 `wgpu` 交给 **GPU 计算**。**LLVM AOT**（`weylc compile`，见 [MLIR 下沉](./mlir)）生成带 C 入口的共享库，供 Weyl 之外使用。三者都遵循参考求值器的浮点运算顺序，都不产生 `Exact` 值。
+CPU 上的数值内核可由 Cranelift 即时编译，或经 [MLIR](./mlir) 和 LLVM 编译成共享库。GPU 上，Weyl 通过 `wgpu` 运行 Krylov 迭代和批处理，也能用 TileLang 为张量收缩生成专用内核。
 
 | | Cranelift JIT | GPU（`wgpu`） | LLVM AOT |
 | --- | --- | --- | --- |
@@ -74,6 +74,29 @@ ED oracle 对角化的是经自身稳定子代数约化后的哈密顿量。在�
 | `weyl-ffi` | [`weylc quantum`](./interop-ecosystem) 的态矢量门作用、测量与 Taylor 时间步 |
 | `weyl-egraph` | Pauli 字候选的批量提取 |
 | `weyl-neural-rt` | [神经运行时](./llm-pass)的描述符、等变网络与图网络求值 |
+
+## MPO 与 PEPS 张量收缩
+
+`weylc mpo` 导出单站点 DMRG 的 MPO 作用，`weylc peps` 收缩开放边界的 2×2 PEPS，物理指标按左上、右上、左下、右下排列。将水平、垂直键维数和物理维数写入 `plaquette.json`。
+
+```json
+{"horizontal": 4, "vertical": 4, "physical": 2}
+```
+
+使用 `jit` 特性构建时，可用 `calibrate` 测量本机并将结果交给收缩规划器。`peps` 把选定的收缩步骤写入 TIR 内核数组。
+
+```sh
+weylc calibrate --backend clif -o machine.json
+weylc peps plaquette.json --machine machine.json -o peps.json
+```
+
+要为 GPU 编译，请用 `cargo build -p weylc --features tilelang` 构建，并准备目标 GPU、驱动和安装了 TileLang 的 Python 环境。默认解释器是 `python3`，可用 `WEYL_TILELANG_PYTHON` 指定。以下命令将上面的张量内核编译为 CUDA PTX。ROCm 目标使用 `--target rocm -o peps.hsaco`。
+
+```sh
+weylc compile --backend tilelang --target cuda --tir-json peps.json -o peps.ptx
+```
+
+若数组包含多个内核，用 `--kernel N` 选择一个张量，编号从 0 开始。也可以直接给 `mpo` 或 `peps` 加上 `--target cuda` 或 `--target rocm`，同时导出 JSON 和设备代码。
 
 ## LLVM AOT
 

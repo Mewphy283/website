@@ -153,30 +153,8 @@ proptest! {
 同一派生任务分别在“无 LLM 启发式调度器”、“随机调度器”和“LLM MCP 调度器”下运行，三者最终产出的符号结果必须**逐字节完全一致**。此外，每次夜间运行都会保存追加式动作日志，并执行 `weylc replay <log>` 校验重放哈希一致；所有 Lean 4 定理也会在夜间用锁定版 Mathlib 重新核验全部证书。
 :::
 
-## 性能回归基准（`weyl/benches/`）
+## 持续集成与夜间任务
 
-Weyl 使用 `criterion` 持续追踪三条关键性能路径，并将基线记录在 `weyl/benches/baseline.json` 中；任何 PR 若导致任一核心指标退化超过 **10%**，CI 将直接阻塞合并：
+构建工作流根据文件路径选择发生变动的 Cargo 包，启用全部特性运行这些包的测试。`lean/` 下的改动也会选中 `weyl-lean`，并触发 WeylLib 构建。
 
-| 基准项 | 目标模块 | 当前参考基线 | 对应吞吐 / 预算目标 |
-| :--- | :--- | :--- | :--- |
-| `merge/normalize_1M_terms_single_core` | `weyl-cas` 项流归并 | **82.89 ms** | 单核 $\approx 1.21 \times 10^7$ 项/秒（目标 $\ge 10^7$ 项/秒）；$10^8$ 项 $\le 64\text{ GB}$ 内存 |
-| `pcut/tables_dq_2_order_8` | `weyl-series` 流方程递归 | **1.71 ms** | 精确 $\mathbb{Q}$ 算术记忆化生成与磁盘缓存 |
-| `lanczos/step_L10_W2_dd` | `weyl-oracle` 双双精度 MatVec | **6.28 ms** | 106 位有效尾数单扇区 Lanczos 单步耗时 |
-
-```bash
-# 运行全部单元测试与 proptest 性质测试（L1–L3）
-cargo test --workspace
-
-# 运行变异测试，验证裁判与诊断定位
-cargo test -p weylc --test mutations
-
-# 重放夜间动作日志并校验输出哈希字节一致
-weylc replay logs/nightly-stage-b.jsonl --verify-hash
-
-# 运行 Criterion 基准并与 weyl/benches/baseline.json 比对（退化 >10% 阻塞合并）
-cargo bench --workspace
-```
-
-## CI 与发版门控清单
-
-每次代码合入与版本发布均严格执行分级门控。PR 合并门控要求全部 L1 性质测试、L2 类型正反例与 `insta` 诊断快照、`weyl-hir/tests/no_identifier_literals.rs`（静态禁止精化器按用户标识符字面拼写分支）、L3 项流差分测试通过，且 Criterion 基准退化不超过 $10\%$。夜间构建门控在此基础上执行 `fuzz/` 模糊测试、L4 Stage A 14 阶自由费米子零容差核验、L5 Stage B 双双精度 ED 残差斜率校验、全量变异测试以及 `weylc replay` 确定性校验。进入发版门控前，还必须在锁定版 Lean 4 / Mathlib 环境下重验全部内置定理（`modular_relations`、`ssb_boundary`、`twisted_boundary`），并确认启发式、随机与 LLM 三种调度器的产出逐字节一致。
+夜间任务覆盖工作区物理测试、Lean 库复核和解析器模糊测试。`weylc evolve` 分别对符号重写、Laporta 消元和 MPO 收缩进行离线搜索，记录各候选方案的耗时并比较最终输出。夜间任务还会重放环面码边界模型的 MCP 日志并导出[验证结果](./llm-pass)。

@@ -16,29 +16,36 @@ A rewrite proposed by an LLM never enters the derivation in an "unverified" stat
 
 ## Capability-Scoped MCP Tool Surface (`weyl-mcp`)
 
-`weyl-mcp` is a pure library defining strongly typed schemas, budget enforcement, and the replay log; the MCP server itself is launched by `weylc mcp <file>` over stdio, delegating validated actions to `weylc`'s Pass Manager. The protocol exposes 11 least-privilege tools, with **no write endpoints** into KIR term streams, $\mathbb{F}_p$ accumulators, or rational tables:
+`weylc mcp` serves MCP over stdio. Files share one session budget. Use `weyl.workspace` operations `list`, `load`, `select` and `log` to list files, load named source texts, switch the active input and retrieve its log.
+
+```sh
+weylc mcp examples/quantum_double_boundary.weyl examples/ribbon_composition.weyl
+```
 
 | MCP Tool | Access | Capability Boundary & Role |
 | --- | --- | --- |
+| `weyl.check`, `weyl.run` | Compile | Check supplied source or run it with targets and overrides |
+| `weyl.query` | Read | Check rewrites, estimate plans, explain decisions or inspect obligations |
+| `weyl.diagram`, `weyl.theorem`, `weyl.replay` | Verify | Derive diagram equations, check library theorems or replay JSONL |
 | `weyl.graph.inspect` | Read | Inspect `DeriveGraph` node states, error tags, and oracle verdicts |
 | `weyl.ir.stats` | Read | Read SIR/KIR peak term counts, peak memory, spill bytes, and cluster counts |
 | `weyl.passes.list` | Read | List available passes and their parameter JSON Schemas (the LLM's entire parameter space) |
-| `weyl.schedule.submit` | Schedule | Submit a pass sequence and parameter plan; validated against Schema and budgets |
+| `weyl.schedule.submit` | Schedule | Use `targets` to run named passes or labeled nodes with dependencies. Omit it to run the graph |
 | `weyl.run.telemetry` | Read | Stream structured telemetry records and deterministic compiler `hints` |
 | `weyl.rewrite.propose` | Propose | Propose an SIR template rewrite; accepted only after exact algebraic equivalence proof |
 | `weyl.budget.status` | Read | Query remaining CPU-hour, wall-minute, memory, disk, and action quotas |
 | `lean_goal_state`, `lean_apply_tactic`, `lean_search_lemma`, `lean_check` | Propose | Search a proof of a `theorem` claim: a tactic is kept only if Lean accepts it (`sorry`, `native_decide` and new axioms are refused); the claim counts as proved only when `lean_check` re-checks the whole file and audits its axioms. Each call is logged as a `lean.tool` action |
 
-The passes a plan may use depend on the file the session was opened on, and `weyl.passes.list` returns exactly that set:
+The passes a plan may use depend on the active input, and `weyl.passes.list` returns exactly that set:
 
 | Input | Passes |
 | --- | --- |
 | `.weyl` program | `pcut.coeffs`, `cluster.eval`, `sw.expand`, `sw.observables`, `series.dlog_pade`, `oracle.free_fermion`, `oracle.ed`, `oracle.sw_spectrum`, the `gate.uncertainty` / `gate.fallback` gates of its `require` statements |
 | IBP relations or integral family | `ibp.reduce` (one pivot plan) or `ibp.optimize` (measured search over up to 32 plans) |
-| Kernel array (`dump-ir --emit tir-json`) | `aot.optimize` only |
+| Kernel array (`dump-ir --emit tir-json`) | `aot.optimize`, optionally preceded by `tensor.replan` for tensors |
 | Neural workload (`--neural-runtime`) | `neural.evaluate` |
 
-With the `mlir` feature, a program or IBP plan may end with `aot.optimize` ([compiler plan search](./mlir)). The pass parameters are the whole decision space: expansion-order pacing, cluster enumeration order and sharding, prime-field count $K$, memory budgets, ED cylinder sizes and sectors, retry policy, pivot order and elimination limits.
+With the `mlir` feature, a program or IBP plan may end with `aot.optimize` ([compiler plan search](./mlir)). Pass parameters control expansion-order pacing, cluster enumeration order and sharding, prime-field count $K$, memory budgets, ED cylinder sizes and sectors, retry policy, pivot order and elimination limits.
 
 ## Proposal–Verification Loop & Action Schema
 
@@ -59,7 +66,8 @@ pub struct SessionBudget {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ActionEnvelope {
-    pub schema: String,          // Must be "weyl.action"
+    pub targets: Vec<String>,
+    pub schema: String,          // Must be "weyl.action/v1"
     pub kind: ActionKind,        // schedule.submit | rewrite.propose | lean.tool
     pub graph: String,           // Target DeriveGraph id and hash
     pub plan: Vec<PlannedStep>,  // Scheduled pass nodes and parameters
@@ -70,18 +78,15 @@ pub struct ActionEnvelope {
 
 ### Example `weyl.action` Schedule Proposal
 
+Replace `graph` with the identifier from `weyl.graph.inspect`. With only `targets` specified, dependencies use the source defaults.
+
 ```json
 {
-  "schema": "weyl.action",
+  "schema": "weyl.action/v1",
   "kind": "schedule.submit",
   "graph": "toric_boundary@a1b2c3",
-  "plan": [
-    { "node": "pcut.coeffs", "params": { "max_order": 12, "n_set": [-2, 0, 2], "energy_quantum": 2 } },
-    { "node": "cluster.eval", "params": { "order": 12, "primes": 4, "shard": "by_cluster_length", "mem_gb": 64 } },
-    { "node": "oracle.free_fermion", "params": { "order": 12 } }
-  ],
-  "rationale": "order 10 passed; push to 12 before attempting Stage B",
-  "budget": { "cpu_hours": 4.0, "wall_minutes": 30 }
+  "targets": ["oracle.free_fermion"],
+  "budget": { "cpu_hours": 0.5, "wall_minutes": 10 }
 }
 ```
 
@@ -91,7 +96,7 @@ When the LLM suggests simplifying SIR templates via a local unitary transformati
 
 ```json
 {
-  "schema": "weyl.action",
+  "schema": "weyl.action/v1",
   "kind": "rewrite.propose",
   "graph": "toric_boundary@a1b2c3",
   "plan": [],
@@ -108,7 +113,7 @@ Whenever a pass or oracle fails, the compiler emits a structured `weyl.telemetry
 
 ```json
 {
-  "schema": "weyl.telemetry",
+  "schema": "weyl.telemetry/v1",
   "run_id": "r-000173",
   "node": "cluster.eval",
   "status": "oracle_failed",
@@ -158,6 +163,8 @@ Scientific derivations must remain reproducible even after LLM model weights cha
 $$\text{input\_sha256}_k = \operatorname{SHA256}\!\left(\text{source\_sha256} \,\|\, \text{result\_sha256}_{k-1} \,\|\, \text{action}_k\right)$$
 
 Running `weylc replay run.jsonl` then re-executes the entire session offline without any LLM, verifying every `result_sha256` against the recorded digest and failing immediately on a single-byte divergence.
+
+Run `weylc replay run.jsonl --evidence evidence.json` to export `weyl.evidence`. Inspect `claims` for declarations and diagnostics, `runs` for run status, oracle verdicts and proof results, and `obligations.pending` and `obligations.resolved` for outstanding and discharged obligations.
 
 ```rust
 // crates/weyl-mcp/src/replay.rs — Append-only hash-chained replay log entry
@@ -240,11 +247,7 @@ $ weylc mcp examples/toric_boundary.weyl \
     --log run.jsonl --cpu-hours 1 --wall-minutes 15 --max-actions 64
 
 # 2. Replay the entire run offline without an LLM and verify every digest
-$ weylc replay run.jsonl
-[replay] source sha256 verified: a1b2c3...
-[replay] seq 1/12 (schedule.submit) -> result sha256 OK
-...
-[replay] all 12 actions replayed bit-identically (0 mismatches)
+$ weylc replay run.jsonl --evidence evidence.json
 ```
 
 ::: tip Zero-LLM Baseline Scheduler

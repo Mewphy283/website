@@ -86,9 +86,11 @@ theorem for all G, K :  [A_v^K, T_l^K] = 0
         falsify on G ∈ {ℤ₂, S₃, D₄}
 ```
 
+When a model defines several Hamiltonians, append `under H` to a condensation or cylinder claim to select its microscopic boundary terms. For example, `claim ∂Λ condenses 𝒜(K) : Lagrangian algebra of 𝒞 under H` selects the Hamiltonian above.
+
 ### Solving Ribbon Consistency Conditions (`ribbon_boundary.weyl`)
 
-Rather than guessing microscopic boundary projectors, Weyl can **solve** for all gapped boundaries directly in the $|G|^2$-dimensional ribbon algebra $\mathrm{Ribbon}(G)$ spanned by $F[g, h]$ (with multiplication $F[g,h]F[g',h'] = \delta_{g,g'}F[g,hh']$, $S[F[g,h]] = F[h,g^{-1}]$, $T[F[g,h]] = F[g,gh]$):
+`Ribbon(G)` uses fixed-flux multiplication by default. When two basis elements have the same flux, their product keeps that flux and multiplies the second labels in order. Different fluxes give zero. The equations below impose idempotence, vacuum preservation and modular invariance.
 
 ```weyl
 model  boundaries of the quantum double D(G) from the consistency conditions
@@ -99,9 +101,11 @@ given  a : unknown coefficients of Ribbon(G)
 solve for a such that  a a = a,  a Ω = Ω,  S[a] = a,  T[a] = a   modulo G   for G ∈ {ℤ₂, S₃}
 ```
 
-`weyl-num` eliminates the linear constraints ($a \Omega = \Omega$, $S[a] = a$, $T[a] = a$) over $\mathbb{Q}(\zeta_{\exp(G)})$, computes prime-field Gröbner bases across all $\varphi(n)$ cyclotomic roots, reconstructs the exact ideal via CRT, and classifies orbits under $G$-conjugation—recovering exactly $2$ boundaries for $D(\mathbb{Z}_2)$, $6$ for $D(\mathbb{Z}_2 \times \mathbb{Z}_2)$, and $4$ for $D(S_3)$ as `Exact` solutions.
+`modulo G` groups conjugate solutions into orbits. For example, the three order-two subgroups of S₃ are conjugate and can give distinct projectors. Solver completeness applies only to the equations listed.
 
-Importantly, `modulo G` never restricts variables to the $G$-invariant subspace $V^G$ *before* solving: for $D(S_3)$, the three $\mathbb{Z}_2$-subgroup boundaries form a length-3 orbit under conjugation where no individual point is $S_3$-invariant and their average is not idempotent. `weyl-num` solves the full algebraic variety first, verifies bidirectional ideal containment and S-polynomial reduction in $\mathbb{Q}(\zeta_n)$, and returns `Solutions { components, complete: bool }`. If a positive-dimensional family (e.g. a continuous gauge orbit of projectors) appears, Weyl emits warning `W0376` and reports the component's dimension and stabilizer explicitly.
+### Fixed flux and endpoint composition
+
+Run `weylc run examples/ribbon_composition.weyl` to apply the same subgroup projector `A[K]` with two products. For an order-two subgroup K of S₃, the coefficient of `F[g,t]` in the fixed-flux result `p` is nonzero when g ∈ K. In the endpoint result `q` the condition is t⁻¹gt ∈ K. Compare the coefficients before projecting onto the torus ground space, where `ground[p] = ground[q]`.
 
 ### Concrete $D(S_3)$ Cylinder Degeneracy Matrix
 

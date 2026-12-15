@@ -12,7 +12,7 @@ A scheduler can decide which order to compute first, how many prime fields to us
 
 ## Trust Boundary
 
-Many "LLM-assisted compilers" let the model write code directly, edit coefficients, or pick simplified expressions. Weyl starts by drawing a line around what the scheduler cannot touch, and only then decides what it may tune. The MCP tool surface exposes only statistics queries, schedule submissions, SIR rewrite proposals, and Lean proof tools—there are no write endpoints for KIR term streams, $\mathbb{F}_p$ accumulators, or rational coefficients [4]. The natural-language `rationale` field attached to an action is written to the audit log for human readers only; the compiler never parses it to make decisions. Every session is also bound to a fixed `graph_id` (the source filename plus a SHA-256 prefix of the source text): all actions must target that same graph, and every pass and parameter in a plan must first pass schema validation and typed deserialization.
+The scheduler selects targets, sets pass parameters and proposes SIR rewrites. The compiler controls KIR term streams, finite-field accumulators and rational coefficients [4]. The `rationale` is for human readers. Every action must target the active input’s `graph_id`, and the compiler checks each pass and its parameters.
 
 The de Bruijn criterion [1] in proof assistants follows the same idea: keep the trusted core small and deterministic, while leaving search, heuristics, and models outside the trust boundary so that the kernel and oracles re-check whatever they produce.
 
@@ -20,7 +20,7 @@ The de Bruijn criterion [1] in proof assistants follows the same idea: keep the 
 
 `weyl-mcp` is a pure library crate defining `weyl.action/v1`, `weyl.telemetry/v1`, session budgets, and the append-only replay log. The actual server process is `weylc mcp <file>`, which hands validated actions to `weylc`'s internal `McpSession` and Pass Manager. The transport layer is built on `rmcp` and `tokio`, supporting stdio and async read/write streams.
 
-There are seven core tools:
+Inputs share a session budget. After switching files with `weyl.workspace`, inspect the active graph and use `weyl.query` to check a rewrite or estimate a plan. The table covers common scheduling tools.
 
 | Tool | Direction | Role |
 | --- | --- | --- |
@@ -46,9 +46,9 @@ Rejections happen before execution—the compiler never runs an action first and
 
 ## Four Classes of Optimization Tasks
 
-All four classes of optimization tasks share the `weyl.action/v1` outer envelope with fields `schema`, `kind`, `graph`, `plan`, `rationale`, and `budget`.
+All four classes of optimization tasks share the `weyl.action/v1` outer envelope with fields `schema`, `kind`, `graph`, `targets`, `plan`, `rationale`, and `budget`.
 
-The first class is derivation scheduling. For `.weyl` models, pass parameters constitute the entire space the LLM can touch: expansion-order pacing, `cluster.eval` settings (`order`, `alt_order`, `primes`, `shard`, `threads`), and oracle parameters such as `size_l` and ray configurations. Every parameter is validated key-by-key against its pass's JSON Schema and deserialized into a strongly typed struct; unknown keys, wrong types, or out-of-range enum values are rejected outright. A plan may ask for larger rings, more primes, or more aggressive sharding, but whether the result passes is still decided by the free-fermion or ED oracle, and any unspecified parameter falls back to the graph's defaults.
+The first class is derivation scheduling. For `.weyl` models, the scheduler selects targets and tunes expansion-order pacing, `cluster.eval` settings (`order`, `alt_order`, `primes`, `shard`, `threads`), and oracle parameters such as `size_l` and ray configurations. Every parameter is validated key-by-key against its pass's JSON Schema and deserialized into a strongly typed struct; unknown keys, wrong types, or out-of-range enum values are rejected outright. A plan may ask for larger rings, more primes, or more aggressive sharding, but whether the result passes is still decided by the free-fermion or ED oracle, and any unspecified parameter falls back to the graph's defaults.
 
 The second class is IBP pivot optimization. `ibp.optimize` accepts 1 to 32 candidate pivot plans, an objective (`operations`, `fill`, or `coefficient_bits`), and a total operation budget. The kernel runs each candidate in turn, records its measured cost, and selects the lowest-cost plan within budget. Failed candidates are still billed for their allocated operation quota so that infeasible plans cannot be used to dodge accounting.
 

@@ -153,30 +153,8 @@ To verify that the oracles genuinely detect subtle kernel bugs, `weyl/crates/wey
 Running the same derivation under the built-in heuristic scheduler, a random scheduler, and the LLM MCP scheduler must produce **byte-identical published results**. Nightly CI also replays every append-only action log via `weylc replay <log>` to confirm identical output hashes, and re-checks all Lean 4 theorem certificates against pinned Mathlib revisions.
 :::
 
-## Performance Regression Benchmarks (`weyl/benches/`)
+## Continuous integration and nightly runs
 
-Weyl tracks three hot-path metrics via `criterion`, recorded in `weyl/benches/baseline.json`; any PR regressing a core metric by more than **10%** blocks merge:
+The build workflow selects Cargo packages by changed file paths and tests those packages with all features enabled. Changes under `lean/` also select `weyl-lean` and trigger a WeylLib build.
 
-| Benchmark | Target Crate | Reference Baseline | Throughput / Memory Ceiling |
-| :--- | :--- | :--- | :--- |
-| `merge/normalize_1M_terms_single_core` | `weyl-cas` stream sort-merge | **82.89 ms** | $\approx 1.21 \times 10^7$ terms/s single-core (target $\ge 10^7$/s); $10^8$ terms $\le 64\text{ GB}$ RAM |
-| `pcut/tables_dq_2_order_8` | `weyl-series` flow recursion | **1.71 ms** | Exact $\mathbb{Q}$ memoized table generation + disk cache |
-| `lanczos/step_L10_W2_dd` | `weyl-oracle` double-double MatVec | **6.28 ms** | 106-bit significand single-sector Lanczos iteration |
-
-```bash
-# Run all unit and proptest property suites (L1–L3)
-cargo test --workspace
-
-# Run mutation tests to verify oracle fault detection
-cargo test -p weylc --test mutations
-
-# Replay a nightly action log and verify byte-identical output hashes
-weylc replay logs/nightly-stage-b.jsonl --verify-hash
-
-# Run Criterion benchmarks against weyl/benches/baseline.json (>10% regression blocks merge)
-cargo bench --workspace
-```
-
-## CI and Release Gate Checklist
-
-Every merge and release enforces tiered verification gates. Pull requests must clear the merge gate, which runs the L1 property suites, L2 positive/negative type tests and `insta` diagnostic snapshots, the `weyl-hir/tests/no_identifier_literals.rs` static guard (forbidding elaborator branches on user identifier spelling), L3 term-stream differential tests, and Criterion benchmarks with regressions bounded by $\le 10\%$. The nightly gate escalates to `fuzz/` targets, the L4 Stage A 14th-order free-fermion zero-tolerance check, L5 Stage B double-double ED residual slopes, the full mutation suite, and the `weylc replay` determinism audit. Finally, the release gate requires full Lean 4 re-verification of all built-in theorems (`modular_relations`, `ssb_boundary`, `twisted_boundary`) on pinned Mathlib, alongside byte-identical equivalence across the heuristic, random, and LLM schedulers.
+Nightly jobs cover workspace physics tests, Lean library verification and parser fuzzing. For symbolic rewriting, Laporta elimination and MPO contractions, `weylc evolve` measures candidate plans offline and compares published outputs. The nightly workflow also replays the toric boundary MCP log and exports [verification results](./llm-pass).

@@ -16,29 +16,36 @@ LLM 提交的候选重写不会以“待验证”的状态进入推导。可信�
 
 ## 能力受限的 MCP 工具面（`weyl-mcp`）
 
-`weyl-mcp` 是纯库 crate，负责定义强类型的协议 Schema、预算守卫与重放日志；真正的 MCP 服务进程由 `weylc mcp <file>` 启动（通过标准输入输出 stdio 通信），将合法动作委托给 `weylc` 内部的 Pass Manager。整个协议面暴露 11 个最小权限工具，**不存在任何修改 KIR 项流、修改 $\mathbb{F}_p$ 累加器或覆写有理系数的写接口**：
+`weylc mcp` 通过标准输入输出提供 MCP 服务。多个文件共享会话预算，`weyl.workspace` 的 `list`、`load`、`select` 和 `log` 操作分别用于列出文件、载入具名源码、切换活动输入和读取活动日志。
+
+```sh
+weylc mcp examples/quantum_double_boundary.weyl examples/ribbon_composition.weyl
+```
 
 | MCP 工具名 | 权限方向 | 能力边界与用途 |
 | --- | --- | --- |
+| `weyl.check`, `weyl.run` | 编译 | 检查提交的源码或按指定目标和参数运行 |
+| `weyl.query` | 只读 | 检查重写、估算计划、解释决策或查看待证条件 |
+| `weyl.diagram`, `weyl.theorem`, `weyl.replay` | 验证 | 推导图等式、检查库定理或重放 JSONL |
 | `weyl.graph.inspect` | 只读 | 检查 `DeriveGraph` 各节点的执行状态、误差标签与裁判结论 |
 | `weyl.ir.stats` | 只读 | 读取 SIR/KIR 的峰值项数、峰值内存、外存溢写字节数与团簇数 |
 | `weyl.passes.list` | 只读 | 列出当前可用 Pass 及其参数的 JSON Schema（即 LLM 可触碰的全部参数空间） |
-| `weyl.schedule.submit` | 调度提案 | 提交 Pass 序列与参数计划，经 Schema 与配额校验后入队执行，返回 `run_id` |
+| `weyl.schedule.submit` | 调度 | `targets` 可按 Pass 名或节点标签选取目标及依赖。省略时执行整个图 |
 | `weyl.run.telemetry` | 只读 | 拉取结构化遥测记录流与确定性诊断 `hints` |
 | `weyl.rewrite.propose` | 重写提案 | 提交 SIR 候选重写；仅当可信内核验证精确代数等价后生效（数值裁判不能放行） |
 | `weyl.budget.status` | 只读 | 查询当前会话剩余的 CPU 时、墙钟分钟、内存、磁盘与动作次数配额 |
 | `lean_goal_state`、`lean_apply_tactic`、`lean_search_lemma`、`lean_check` | 证明提案 | 为 `theorem` 的断言搜索证明：Lean 接受的策略才保留（拒绝 `sorry`、`native_decide` 与新公理）；只有 `lean_check` 重新检查整个文件并审计公理后，断言才算得证。每次调用记为一个 `lean.tool` 动作 |
 
-计划可用的 Pass 取决于会话打开的文件，`weyl.passes.list` 返回的正是这一集合：
+计划可用的 Pass 取决于当前活动输入，`weyl.passes.list` 返回的正是这一集合：
 
 | 输入 | Pass |
 | --- | --- |
 | `.weyl` 程序 | `pcut.coeffs`、`cluster.eval`、`sw.expand`、`sw.observables`、`series.dlog_pade`、`oracle.free_fermion`、`oracle.ed`、`oracle.sw_spectrum`，以及由 `require` 语句生成的 `gate.uncertainty` / `gate.fallback` 门控 |
 | IBP 关系或积分族 | `ibp.reduce`（单个主元计划）或 `ibp.optimize`（在至多 32 个计划中实测选优） |
-| 内核数组（`dump-ir --emit tir-json`） | 仅 `aot.optimize` |
+| 内核数组（`dump-ir --emit tir-json`） | `aot.optimize`，张量内核可先用 `tensor.replan` 规划收缩 |
 | 神经工作负载（`--neural-runtime`） | `neural.evaluate` |
 
-启用 `mlir` 特性时，程序或 IBP 的计划末尾可加 `aot.optimize`（[编译计划搜索](./mlir)）。Pass 参数就是全部决策空间：展开阶数的推进节奏、团簇枚举顺序与分片、素数域个数 $K$、内存预算、ED 的柱面尺寸与扇区、重试策略、主元顺序与消元上限。
+启用 `mlir` 特性时，程序或 IBP 的计划末尾可加 `aot.optimize`（[编译计划搜索](./mlir)）。可调参数包括展开阶数的推进节奏、团簇枚举顺序与分片、素数域个数 $K$、内存预算、ED 的柱面尺寸与扇区、重试策略、主元顺序与消元上限。
 
 ## 提案-验证闭环与动作 Schema
 
@@ -59,7 +66,8 @@ pub struct SessionBudget {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct ActionEnvelope {
-    pub schema: String,          // 必须为 "weyl.action"
+    pub targets: Vec<String>,
+    pub schema: String,          // 必须为 "weyl.action/v1"
     pub kind: ActionKind,        // schedule.submit | rewrite.propose | lean.tool
     pub graph: String,           // 目标 DeriveGraph 标识与哈希
     pub plan: Vec<PlannedStep>,  // Pass 节点与参数列表
@@ -70,18 +78,15 @@ pub struct ActionEnvelope {
 
 ### 典型 `weyl.action` 调度提案
 
+用 `weyl.graph.inspect` 返回的图标识替换示例里的 `graph`。仅指定 `targets` 时，依赖节点使用源码默认参数。
+
 ```json
 {
-  "schema": "weyl.action",
+  "schema": "weyl.action/v1",
   "kind": "schedule.submit",
   "graph": "toric_boundary@a1b2c3",
-  "plan": [
-    { "node": "pcut.coeffs", "params": { "max_order": 12, "n_set": [-2, 0, 2], "energy_quantum": 2 } },
-    { "node": "cluster.eval", "params": { "order": 12, "primes": 4, "shard": "by_cluster_length", "mem_gb": 64 } },
-    { "node": "oracle.free_fermion", "params": { "order": 12 } }
-  ],
-  "rationale": "order 10 passed; push to 12 before attempting Stage B",
-  "budget": { "cpu_hours": 4.0, "wall_minutes": 30 }
+  "targets": ["oracle.free_fermion"],
+  "budget": { "cpu_hours": 0.5, "wall_minutes": 10 }
 }
 ```
 
@@ -91,7 +96,7 @@ pub struct ActionEnvelope {
 
 ```json
 {
-  "schema": "weyl.action",
+  "schema": "weyl.action/v1",
   "kind": "rewrite.propose",
   "graph": "toric_boundary@a1b2c3",
   "plan": [],
@@ -108,7 +113,7 @@ pub struct ActionEnvelope {
 
 ```json
 {
-  "schema": "weyl.telemetry",
+  "schema": "weyl.telemetry/v1",
   "run_id": "r-000173",
   "node": "cluster.eval",
   "status": "oracle_failed",
@@ -158,6 +163,8 @@ pub struct ActionEnvelope {
 $$\text{input\_sha256}_k = \operatorname{SHA256}\!\left(\text{source\_sha256} \,\|\, \text{result\_sha256}_{k-1} \,\|\, \text{action}_k\right)$$
 
 借助这份日志，运行 `weylc replay run.jsonl` 即可在完全无 LLM 的离线环境中复现整个推导：编译器直接从日志恢复源码并按序重演每条动作，逐条比对 `result_sha256`，任何单字节偏差都会立即报错。
+
+用 `weylc replay run.jsonl --evidence evidence.json` 导出 `weyl.evidence`。`claims` 记录声明及诊断，`runs` 记录运行状态、裁判结论与证明结果。查看 `obligations.pending` 可找到仍需处理的条件，已解决的条件列在 `obligations.resolved`。
 
 ```rust
 // crates/weyl-mcp/src/replay.rs — 追加写哈希链重放日志结构
@@ -240,11 +247,7 @@ $ weylc mcp examples/toric_boundary.weyl \
     --log run.jsonl --cpu-hours 1 --wall-minutes 15 --max-actions 64
 
 # 2. 在完全离线、无 LLM 环境中逐位重放并核验哈希链
-$ weylc replay run.jsonl
-[replay] source sha256 verified: a1b2c3...
-[replay] seq 1/12 (schedule.submit) -> result sha256 OK
-...
-[replay] all 12 actions replayed bit-identically (0 mismatches)
+$ weylc replay run.jsonl --evidence evidence.json
 ```
 
 ::: tip 无 LLM 基线调度器

@@ -8,22 +8,16 @@ import { useLocale } from '../composables/useLocale'
 const { pick } = useLocale()
 
 const selectedId = ref<string>(weylExamples[0].id)
-const outputTab = ref<'check' | 'explain' | 'extra'>('explain')
+const outputTab = ref(0)
 
 const activeExample = computed(
   () => weylExamples.find((e) => e.id === selectedId.value) ?? weylExamples[0],
 )
 
-watch(selectedId, () => {
-  outputTab.value = 'explain'
-})
+const outputs = computed(() => Object.entries(activeExample.value.outputs))
 
-const activeOutput = computed(() => {
-  if (outputTab.value === 'check') return activeExample.value.outputs.check
-  if (outputTab.value === 'extra' && activeExample.value.outputs.extra) {
-    return activeExample.value.outputs.extra.content
-  }
-  return activeExample.value.outputs.explain
+watch(selectedId, () => {
+  outputTab.value = 0
 })
 </script>
 
@@ -99,49 +93,24 @@ const activeOutput = computed(() => {
           style="background-color: var(--bg-code-header); border-color: var(--border-subtle);"
         >
           <button
+            v-for="([command], index) in outputs"
+            :key="command"
             type="button"
             class="px-2.5 py-1 rounded text-xs font-mono-code cursor-pointer whitespace-nowrap"
             :style="
-              outputTab === 'explain'
+              outputTab === index
                 ? 'background-color: var(--bg-card); color: var(--text-primary);'
                 : 'color: var(--text-muted);'
             "
-            @click="outputTab = 'explain'"
+            @click="outputTab = index"
           >
-            {{ activeExample.id === 'ribbon-boundary' ? 'theorem' : 'explain' }}
-          </button>
-
-          <button
-            type="button"
-            class="px-2.5 py-1 rounded text-xs font-mono-code cursor-pointer whitespace-nowrap"
-            :style="
-              outputTab === 'check'
-                ? 'background-color: var(--bg-card); color: var(--text-primary);'
-                : 'color: var(--text-muted);'
-            "
-            @click="outputTab = 'check'"
-          >
-            check
-          </button>
-
-          <button
-            v-if="activeExample.outputs.extra"
-            type="button"
-            class="px-2.5 py-1 rounded text-xs font-mono-code cursor-pointer whitespace-nowrap"
-            :style="
-              outputTab === 'extra'
-                ? 'background-color: var(--bg-card); color: var(--text-primary);'
-                : 'color: var(--text-muted);'
-            "
-            @click="outputTab = 'extra'"
-          >
-            dump-ir sir
+            {{ command }}
           </button>
         </div>
 
         <div class="p-3">
           <WeylCodeBlock
-            :code="activeOutput"
+            :code="outputs[outputTab][1]"
             language="terminal"
             :show-line-numbers="false"
             compact

@@ -72,7 +72,16 @@ $$I(\mathbf{a}) = \sum_{\alpha} c_\alpha \, I_\alpha.$$
 
 Integrals of scaleless sectors, found by Lee's criterion on the Symanzik polynomials, vanish and are dropped. The generated integrals are ordered most complex first, so the default elimination keeps the simplest ones as masters.
 
-Elimination (`weyl_num::linear`) is exact over $\mathbb{Q}$. A pivot plan fixes the column priority (`pivot_order`), whether pivots minimize fill-in (`minimum_fill`), and limits on arithmetic operations, nonzeros and coefficient bits. The result is the list of masters, elimination statistics, and a `TirKernel::AffineMap` from master values to every integral, tagged `Exact`:
+Supply an explicit `pivot_order` or leave it empty and set `pivot_weights`. The score adds `incidence` times the summed lengths of rows containing the integral and subtracts `complexity` times the sum of absolute exponents. Lower scores come first.
+
+With the `mlir` feature, search for weights offline on `laporta10.json` and apply the selected plan with `ibp`. `evolve` writes the plan to the named file and prints timings and candidate comparisons.
+
+```sh
+weylc evolve examples/laporta10.json -o laporta.plan.json
+weylc ibp examples/laporta10.json --plan laporta.plan.json -o reduction.json
+```
+
+Elimination (`weyl_num::linear`) is exact over $\mathbb{Q}$. A pivot plan fixes the column priority, whether pivots minimize fill-in (`minimum_fill`), and limits on arithmetic operations, nonzeros and coefficient bits. The result is the list of masters, elimination statistics, and a `TirKernel::AffineMap` from master values to every integral, tagged `Exact`:
 
 ```console
 $ weylc ibp examples/tadpole_ibp.json -o reduction.json --kernels kernels.json \

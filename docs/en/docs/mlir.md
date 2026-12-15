@@ -139,7 +139,7 @@ Tables are private globals named `__weyl_tbl_<len>_<function>_<table>`. The seri
 
 ## Ahead-of-Time Compilation (`weylc compile`)
 
-`weylc compile` exists when `weylc` is built with the `mlir` feature. It needs `mlir-opt`, `mlir-translate` and `clang` from one LLVM installation (found in `/usr/lib/llvm-N/bin`, newest first, then `PATH`, or given with `--toolchain DIR`):
+Build with the `mlir` feature to use the LLVM backend of `weylc compile`. It needs `mlir-opt`, `mlir-translate` and `clang` from one LLVM installation (found in `/usr/lib/llvm-N/bin`, newest first, then `PATH`, or given with `--toolchain DIR`):
 
 ```console
 $ weylc compile examples/hubbard_dimer_sw.weyl --order 4 -o hubbard.so

@@ -82,6 +82,15 @@ Following e-graph extraction, model-level passes apply the rules cataloged in `w
 | `merge-coeff` / `factor-scalar` | SIR model | Combines identical normal words or factors shared scalar prefactors |
 | `external-candidate` | MCP sandbox | Untrusted candidate rewrite submitted via `weyl.rewrite.propose` |
 
+### Searching rewrite order
+
+With the `mlir` feature, `evolve` measures different rule orders on the same SIR. It checks candidate rewrites and compares the kernels, series and observables produced by the selected and default orders. The output is a JSON array of rule names that `run` can read directly.
+
+```sh
+weylc evolve examples/toric_boundary.weyl -o rules.json
+weylc run examples/toric_boundary.weyl --rule-priority rules.json
+```
+
 ## Cost Functions and Extraction for SIR $\to$ KIR / TIR
 
 Once saturation finishes, `egg::Extractor` recursively selects the minimum-cost representative of each e-class. Swapping only the `CostFunction` tailors extraction to each lowering target without phase-ordering regressions:
@@ -161,7 +170,7 @@ Below is an untrusted LLM proposal submitted via `weyl-mcp` (`weyl.rewrite.propo
 
 ```json
 {
-  "schema": "weyl.action",
+  "schema": "weyl.action/v1",
   "kind": "rewrite.propose",
   "graph": "toric_boundary@a1b2c3",
   "rule": "external-candidate",

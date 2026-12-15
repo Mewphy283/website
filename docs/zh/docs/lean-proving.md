@@ -243,6 +243,9 @@ structure Lattice.WellFormed (Λ : Lattice V E P) : Prop where
 
 | 文件 | 内容 |
 | --- | --- |
+| `BoundaryDisk.lean` | `sector_character` 给出圆盘边界扇区的特征标公式 |
+| `Condensation.lean` | `compression_injective` 与 `channel_dimension` 分别处理端点算符的压缩和凝聚通道空间的维数 |
+| `DoubleFusion.lean` | `decomposition` 将量子双的有限维表示分解为简单子表示的直和 |
 | `Twisted.lean` | 对任意阿贝尔子群 $H$ 与 2-上闭链 $\mu$，扭曲边界元满足四条边界条件（`twisted_boundary`，可作为内置定理调用） |
 | `DoubleCoset.lean` | `Sectors.card_sectors`：$\lvert K\backslash G/K\rvert \cdot \lvert K\rvert^2$ 等于满足 $a v b^{-1} = v$ 的三元组 $(a, b, v)$ 的个数（Burnside） |
 | `Duality.lean` | 对任意有限群，$D(G)$ 任意子的产生/探测对偶：$P^a = \tfrac{\dim a}{\lvert G\rvert} S[M^a]$、$S[M^a] = \sum_b S_{ba} M^b$、$M^a = \lvert G\rvert \sum_b \overline{S_{ab}}\, P^b / \dim b$ |

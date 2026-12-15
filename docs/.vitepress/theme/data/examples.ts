@@ -10,14 +10,7 @@ export interface WeylExample {
   hamiltonianTex?: string
   highlights: Bilingual<string[]>
   source: string
-  outputs: {
-    check: string
-    explain: string
-    extra?: {
-      label: string
-      content: string
-    }
-  }
+  outputs: Record<string, string>
 }
 
 export const weylExamples: WeylExample[] = [
@@ -92,8 +85,6 @@ compare H_eff through total order 10 with exact diagonalization on L = 12, W = 2
         and one-particle sector (k, W_e^top = −1)
         using double-double arithmetic, residual protocol of section 6.7`,
     outputs: {
-      check: `$ weylc check examples/toric_boundary.weyl
-ok: \`examples/toric_boundary.weyl\` passed all static checks`,
       explain: `$ weylc explain examples/toric_boundary.weyl
 J      : positive integer, exact
 x      : real number, exact
@@ -112,9 +103,9 @@ e₀     : power series in (x) + O(x^15)
 Δ      : power series in (x) + O(x^15)
 x_c    : real number ± σ (extrapolated: Epi{PadeSpread(dlog-Padé)})
 zν     : real number ± σ (extrapolated: Epi{PadeSpread(dlog-Padé)})`,
-      extra: {
-        label: 'weylc dump-ir --emit sir',
-        content: `$ weylc dump-ir --emit sir examples/toric_boundary.weyl
+      check: `$ weylc check examples/toric_boundary.weyl
+ok: \`examples/toric_boundary.weyl\` passed all static checks`,
+      'dump-ir --emit sir': `$ weylc dump-ir --emit sir examples/toric_boundary.weyl
 SirModel: Z₂ toric code with a rough boundary
   geometry: Λ (square lattice on a cylinder (circumference L, height W))
     boundary ∂Λ [rough]: boundary of Λ at y = 0 with dangling edges d_i
@@ -134,7 +125,6 @@ DeriveGraph (6 nodes, 8 edges):
   [#3] pass=series.dlog_pade  state=Pending err=Epi{PadeSpread(dlog-Padé)}
   [#4] pass=oracle.free_fermion state=Pending err=exact
   [#5] pass=oracle.ed         state=Pending err=exact`,
-      },
     },
   },
   {
@@ -197,8 +187,6 @@ expand H_eff ≔ pCUT of H around H₀
        to O(x¹⁵) at κ₁ = κ₂ = 0,  to total order 10 in (x, κ₁, κ₂) otherwise
        in the sector where every conserved A_v, B_p equals +1`,
     outputs: {
-      check: `$ weylc check examples/toric_gauge_combinators.weyl
-ok: \`examples/toric_gauge_combinators.weyl\` passed all static checks`,
       explain: `$ weylc explain examples/toric_gauge_combinators.weyl
 bulk       : model on Λ, topological order D(ℤ₂), symmetry ℤ₂^(1), exact
 R          : model on Λ, topological order D(ℤ₂), symmetry ℤ₂^(1), ∂Λ condenses {1, e}, exact
@@ -208,6 +196,8 @@ H          : model on Λ, topological order D(ℤ₂) at x = 0, κ₁ = 0, κ₂
 H_explicit : Hermitian operator, support {h@(-1,0), d, h, u, h@(0,1), d@(1,0), u@(1,0)}, exact
 H_eff      : Hermitian operator, support {h@(-1,0), d, h, u, h@(0,1), d@(1,0), u@(1,0)}, + O(x^15)
 𝒟          : topological order condense {1, e₁e₂} in D(ℤ₂) ⊠ D(ℤ₂) with anyons {1, e₂, m₁m₂, m₁f₂}`,
+      check: `$ weylc check examples/toric_gauge_combinators.weyl
+ok: \`examples/toric_gauge_combinators.weyl\` passed all static checks`,
     },
   },
   {
@@ -272,8 +262,6 @@ check  all claims for G = S₃, K ∈ subgroups(S₃)        -- 有限实例，�
 theorem for all G, K :  [A_v^K, T_l^K] = 0
         falsify on G ∈ {ℤ₂, S₃, D₄}                    -- 一般命题，交 Lean 后端`,
     outputs: {
-      check: `$ weylc check examples/quantum_double_boundary.weyl
-ok: \`examples/quantum_double_boundary.weyl\` passed all static checks`,
       explain: `$ weylc explain examples/quantum_double_boundary.weyl
 L₊^g  : real number, exact
 L₋^g  : real number, exact
@@ -281,6 +269,113 @@ T^h   : real number, exact
 A_v^g : real number, exact
 A_v   : integer, exact
 A_v^K : integer, exact`,
+      check: `$ weylc check examples/quantum_double_boundary.weyl
+ok: \`examples/quantum_double_boundary.weyl\` passed all static checks`,
+    },
+  },
+  {
+    id: 'ribbon-composition',
+    filename: 'examples/ribbon_composition.weyl',
+    badge: {
+      zh: '带状算符',
+      en: 'Ribbon operators',
+    },
+    title: {
+      zh: 'S₃ 上的固定通量与端点复合',
+      en: 'Fixed flux and endpoint composition on S₃',
+    },
+    tagline: {
+      zh: '同一个子群投影子，为什么会给出不同的带状算符系数？',
+      en: 'Why does one subgroup projector give two different sets of ribbon coefficients?',
+    },
+    physicsSummary: {
+      zh: '对二阶子群，p 和 q 的系数不同，投影到环面基态空间后却相同。',
+      en: 'For an order-two subgroup, p and q differ in the ribbon basis and agree after projection onto the torus ground space.',
+    },
+    hamiltonianTex: "p \\ne q, \\qquad \\mathrm{ground}[p] = \\mathrm{ground}[q]",
+    highlights: {
+      zh: [
+        '在 run 输出中找到两处 K = [0, 1]，对照各自的 representative 行。',
+        'p 中的 [1,2] 系数为 1，q 中该系数为 0。端点复合会按第二个标签共轭变换通量。',
+      ],
+      en: [
+        'Find both entries for K = [0, 1] in the run output and compare their representative lines.',
+        'The coefficient at [1,2] is 1 in p and 0 in q. Endpoint composition conjugates the flux by the second label.',
+      ],
+    },
+    source: `model  ribbon transport on a torus
+
+given  G : finite group
+given  K : subgroup of G
+given  p : unknown coefficients of Ribbon(G, fixed)
+given  q : unknown coefficients of Ribbon(G, endpoint)
+
+solve for p such that  p = (Σ_{x,y ∈ G} F[x,y]) A[K]  for G = S₃
+solve for q such that  q = (Σ_{x,y ∈ G} F[x,y]) A[K],  ground[q] = ground[Σ_{x ∈ K,y ∈ G} F[x,y]]  for G = S₃`,
+    outputs: {
+      run: `$ weylc run examples/ribbon_composition.weyl
+solve for p on G = S₃, K = [0]: Ribbon(G, fixed), 36 unknowns, 0 after linear elimination
+  1 solution(s) in 1 orbit(s); complete for the stated equations
+    orbit of 1: no matching boundary identified
+      representative: p [0,0]=1 [0,1]=1 [0,2]=1 [0,3]=1 [0,4]=1 [0,5]=1
+  note: 1 Gröbner basis by exact arithmetic
+solve for p on G = S₃, K = [0, 1]: Ribbon(G, fixed), 36 unknowns, 0 after linear elimination
+  1 solution(s) in 1 orbit(s); complete for the stated equations
+    orbit of 1: no matching boundary identified
+      representative: p [0,0]=1 [0,1]=1 [0,2]=1 [0,3]=1 [0,4]=1 [0,5]=1 [1,0]=1 [1,1]=1 [1,2]=1 [1,3]=1 [1,4]=1 [1,5]=1
+  note: 1 Gröbner basis by exact arithmetic
+solve for p on G = S₃, K = [0, 1, 2, 3, 4, 5]: Ribbon(G, fixed), 36 unknowns, 0 after linear elimination
+  1 solution(s) in 1 orbit(s); complete for the stated equations
+    orbit of 1: no matching boundary identified
+      representative: p [0,0]=1 [0,1]=1 [0,2]=1 [0,3]=1 [0,4]=1 [0,5]=1 [1,0]=1 [1,1]=1 [1,2]=1 [1,3]=1 [1,4]=1 [1,5]=1 [2,0]=1 [2,1]=1 [2,2]=1 [2,3]=1 [2,4]=1 [2,5]=1 [3,0]=1 [3,1]=1 [3,2]=1 [3,3]=1 [3,4]=1 [3,5]=1 [4,0]=1 [4,1]=1 [4,2]=1 [4,3]=1 [4,4]=1 [4,5]=1 [5,0]=1 [5,1]=1 [5,2]=1 [5,3]=1 [5,4]=1 [5,5]=1
+  note: 1 Gröbner basis by exact arithmetic
+solve for p on G = S₃, K = [0, 2]: Ribbon(G, fixed), 36 unknowns, 0 after linear elimination
+  1 solution(s) in 1 orbit(s); complete for the stated equations
+    orbit of 1: no matching boundary identified
+      representative: p [0,0]=1 [0,1]=1 [0,2]=1 [0,3]=1 [0,4]=1 [0,5]=1 [2,0]=1 [2,1]=1 [2,2]=1 [2,3]=1 [2,4]=1 [2,5]=1
+  note: 1 Gröbner basis by exact arithmetic
+solve for p on G = S₃, K = [0, 3, 4]: Ribbon(G, fixed), 36 unknowns, 0 after linear elimination
+  1 solution(s) in 1 orbit(s); complete for the stated equations
+    orbit of 1: no matching boundary identified
+      representative: p [0,0]=1 [0,1]=1 [0,2]=1 [0,3]=1 [0,4]=1 [0,5]=1 [3,0]=1 [3,1]=1 [3,2]=1 [3,3]=1 [3,4]=1 [3,5]=1 [4,0]=1 [4,1]=1 [4,2]=1 [4,3]=1 [4,4]=1 [4,5]=1
+  note: 1 Gröbner basis by exact arithmetic
+solve for p on G = S₃, K = [0, 5]: Ribbon(G, fixed), 36 unknowns, 0 after linear elimination
+  1 solution(s) in 1 orbit(s); complete for the stated equations
+    orbit of 1: no matching boundary identified
+      representative: p [0,0]=1 [0,1]=1 [0,2]=1 [0,3]=1 [0,4]=1 [0,5]=1 [5,0]=1 [5,1]=1 [5,2]=1 [5,3]=1 [5,4]=1 [5,5]=1
+  note: 1 Gröbner basis by exact arithmetic
+solve for q on G = S₃, K = [0]: Ribbon(G, endpoint), 36 unknowns, 0 after linear elimination
+  1 solution(s) in 1 orbit(s); complete for the stated equations
+    orbit of 1: no matching boundary identified
+      representative: q [0,0]=1 [0,1]=1 [0,2]=1 [0,3]=1 [0,4]=1 [0,5]=1
+  note: 1 Gröbner basis by exact arithmetic
+solve for q on G = S₃, K = [0, 1]: Ribbon(G, endpoint), 36 unknowns, 0 after linear elimination
+  1 solution(s) in 1 orbit(s); complete for the stated equations
+    orbit of 1: no matching boundary identified
+      representative: q [0,0]=1 [0,1]=1 [0,2]=1 [0,3]=1 [0,4]=1 [0,5]=1 [1,0]=1 [1,1]=1 [2,4]=1 [2,5]=1 [5,2]=1 [5,3]=1
+  note: 1 Gröbner basis by exact arithmetic
+solve for q on G = S₃, K = [0, 1, 2, 3, 4, 5]: Ribbon(G, endpoint), 36 unknowns, 0 after linear elimination
+  1 solution(s) in 1 orbit(s); complete for the stated equations
+    orbit of 1: no matching boundary identified
+      representative: q [0,0]=1 [0,1]=1 [0,2]=1 [0,3]=1 [0,4]=1 [0,5]=1 [1,0]=1 [1,1]=1 [1,2]=1 [1,3]=1 [1,4]=1 [1,5]=1 [2,0]=1 [2,1]=1 [2,2]=1 [2,3]=1 [2,4]=1 [2,5]=1 [3,0]=1 [3,1]=1 [3,2]=1 [3,3]=1 [3,4]=1 [3,5]=1 [4,0]=1 [4,1]=1 [4,2]=1 [4,3]=1 [4,4]=1 [4,5]=1 [5,0]=1 [5,1]=1 [5,2]=1 [5,3]=1 [5,4]=1 [5,5]=1
+  note: 1 Gröbner basis by exact arithmetic
+solve for q on G = S₃, K = [0, 2]: Ribbon(G, endpoint), 36 unknowns, 0 after linear elimination
+  1 solution(s) in 1 orbit(s); complete for the stated equations
+    orbit of 1: no matching boundary identified
+      representative: q [0,0]=1 [0,1]=1 [0,2]=1 [0,3]=1 [0,4]=1 [0,5]=1 [1,3]=1 [1,5]=1 [2,0]=1 [2,2]=1 [5,1]=1 [5,4]=1
+  note: 1 Gröbner basis by exact arithmetic
+solve for q on G = S₃, K = [0, 3, 4]: Ribbon(G, endpoint), 36 unknowns, 0 after linear elimination
+  1 solution(s) in 1 orbit(s); complete for the stated equations
+    orbit of 1: no matching boundary identified
+      representative: q [0,0]=1 [0,1]=1 [0,2]=1 [0,3]=1 [0,4]=1 [0,5]=1 [3,0]=1 [3,1]=1 [3,2]=1 [3,3]=1 [3,4]=1 [3,5]=1 [4,0]=1 [4,1]=1 [4,2]=1 [4,3]=1 [4,4]=1 [4,5]=1
+  note: 1 Gröbner basis by exact arithmetic
+solve for q on G = S₃, K = [0, 5]: Ribbon(G, endpoint), 36 unknowns, 0 after linear elimination
+  1 solution(s) in 1 orbit(s); complete for the stated equations
+    orbit of 1: no matching boundary identified
+      representative: q [0,0]=1 [0,1]=1 [0,2]=1 [0,3]=1 [0,4]=1 [0,5]=1 [1,2]=1 [1,4]=1 [2,1]=1 [2,3]=1 [5,0]=1 [5,5]=1
+  note: 1 Gröbner basis by exact arithmetic`,
+      check: `$ weylc check examples/ribbon_composition.weyl
+ok: \`examples/ribbon_composition.weyl\` passed all static checks`,
     },
   },
   {
@@ -330,9 +425,7 @@ theorem ssb_boundary:
   prove automatically within 2 h
   falsify on G ∈ {S₃, D₄, Q₈, A₄}`,
     outputs: {
-      check: `$ weylc check examples/ribbon_boundary.weyl
-ok: \`examples/ribbon_boundary.weyl\` passed all static checks`,
-      explain: `$ weylc theorem
+      theorem: `$ weylc theorem
 theorem modular_relations:
   for all G : finite group
   claim  for all g, h ∈ G:  S[S[S[S[F[g, h]]]]] = F[g, h]
@@ -346,6 +439,8 @@ theorem ssb_boundary:
   claim  T[A[H]] = A[H]
   prove automatically within 120 min
   falsify on G ∈ {S₃, D₄, Q₈, A₄}`,
+      check: `$ weylc check examples/ribbon_boundary.weyl
+ok: \`examples/ribbon_boundary.weyl\` passed all static checks`,
     },
   },
   {
@@ -397,8 +492,6 @@ expand H_eff ≔ SW of H around H₀ to O(t⁵)
 
 compare H_eff with exact spectrum`,
     outputs: {
-      check: `$ weylc check examples/hubbard_dimer_sw.weyl
-ok: \`examples/hubbard_dimer_sw.weyl\` passed all static checks`,
       explain: `$ weylc explain examples/hubbard_dimer_sw.weyl
 U     : real number, exact
 t     : real number, exact
@@ -406,9 +499,9 @@ H₀    : Hermitian operator, support {i}, exact
 V     : Hermitian operator, support {i, i@(1,0)}, exact
 H     : Hermitian operator, support {i, i@(1,0)}, exact
 H_eff : Hermitian operator, support {i, i@(1,0)}, + O(t^5)`,
-      extra: {
-        label: 'weylc run',
-        content: `$ weylc run examples/hubbard_dimer_sw.weyl
+      check: `$ weylc check examples/hubbard_dimer_sw.weyl
+ok: \`examples/hubbard_dimer_sw.weyl\` passed all static checks`,
+      'run': `$ weylc run examples/hubbard_dimer_sw.weyl
 model: Hubbard dimer: superexchange by a Schrieffer-Wolff expansion
 sir: 0 term template(s), 3 derive node(s)
 fermion cluster: 4 mode(s), perturbation in (t)
@@ -417,7 +510,6 @@ H_eff = H₀ + … through total order 4:
   t² · [−2 c↑†_1 c↓†_1 c↑_1 c↓_1 − 2 c↑†_1 c↓†_1 c↑_2 c↓_2 + 2 c↑†_1 c↓†_2 c↑_1 c↓_2 − …]
   t⁴ · [8 c↑†_1 c↓†_1 c↑_1 c↓_1 + 8 c↑†_1 c↓†_1 c↑_2 c↓_2 − 8 c↑†_1 c↓†_2 c↑_1 c↓_2 + …]
 verdict [oracle.sw_spectrum]: Pass`,
-      },
     },
   },
   {
@@ -473,14 +565,14 @@ claim  σ_(xy) = 0
 claim  σ_xy = 0
 claim  σˢ_xx − σˢ_yy : allowed`,
     outputs: {
-      check: `$ weylc check examples/altermagnet_selection.weyl
-ok: \`examples/altermagnet_selection.weyl\` passed all static checks`,
       explain: `$ weylc explain examples/altermagnet_selection.weyl
 t   : real number, exact
 t_J : real number, exact
 ε   : real number, exact
 J   : real number, exact
 Δ   : real number, exact`,
+      check: `$ weylc check examples/altermagnet_selection.weyl
+ok: \`examples/altermagnet_selection.weyl\` passed all static checks`,
     },
   },
   {
@@ -534,8 +626,6 @@ claim  [γ_i, η_i]₊ = 0
 claim  [γ_i, γ_i]₊ = 2
 claim  [i γ_i η_i, i η_j γ_j] = 0`,
     outputs: {
-      check: `$ weylc check examples/holstein_majorana_algebra.weyl
-ok: \`examples/holstein_majorana_algebra.weyl\` passed all static checks`,
       explain: `$ weylc explain examples/holstein_majorana_algebra.weyl
 ω    : real number, exact
 g    : real number, exact
@@ -544,6 +634,8 @@ H_ph : Hermitian operator, support {i}, exact
 H_g  : Hermitian operator, support {i}, exact
 H_K  : Hermitian operator, support {i, i@(1,0)}, exact
 H    : Hermitian operator, support {i, i@(1,0)}, exact`,
+      check: `$ weylc check examples/holstein_majorana_algebra.weyl
+ok: \`examples/holstein_majorana_algebra.weyl\` passed all static checks`,
     },
   },
 ]

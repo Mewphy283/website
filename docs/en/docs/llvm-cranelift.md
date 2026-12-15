@@ -6,7 +6,7 @@ subgroup: Codegen & FFI
 order: 20
 ---
 
-Weyl runs numerical code in three places. The **Cranelift JIT** (`weyl-jit-clif`) compiles any `TirKernel` in milliseconds and needs no system toolchain. **GPU compute** through `wgpu` takes the large Krylov and batch loops when a device is available. **LLVM AOT** (`weylc compile`, [MLIR lowering](./mlir)) produces shared libraries with C entry points for use outside Weyl. All three follow the reference evaluators' order of floating-point operations, and none of them produces an `Exact` value.
+For CPU execution, use Cranelift for JIT compilation or [MLIR](./mlir) and LLVM for shared libraries. On GPUs, Weyl uses `wgpu` for Krylov iterations and batch operations. TileLang can also compile specialized tensor contractions.
 
 | | Cranelift JIT | GPU (`wgpu`) | LLVM AOT |
 | --- | --- | --- | --- |
@@ -74,6 +74,29 @@ The ED oracle diagonalizes a Hamiltonian reduced by its own stabilizer algebra. 
 | `weyl-ffi` | Statevector gate application, measurement and Taylor time steps for [`weylc quantum`](./interop-ecosystem#quantum-circuits-weylc-quantum) |
 | `weyl-egraph` | Batched extraction of Pauli-word alternatives |
 | `weyl-neural-rt` | Descriptor, equivariant-network and graph-network evaluation for the [neural runtime](./llm-pass) |
+
+## MPO and PEPS contractions
+
+`weylc mpo` exports a one-site DMRG MPO application. `weylc peps` contracts an open 2×2 PEPS with physical indices ordered northwest, northeast, southwest, southeast. Save the horizontal and vertical bond dimensions and the physical dimension in `plaquette.json`.
+
+```json
+{"horizontal": 4, "vertical": 4, "physical": 2}
+```
+
+With the `jit` feature, calibrate the host and pass its profile to the contraction planner. `peps` writes the chosen steps to a TIR kernel array.
+
+```sh
+weylc calibrate --backend clif -o machine.json
+weylc peps plaquette.json --machine machine.json -o peps.json
+```
+
+For GPU compilation, build with `cargo build -p weylc --features tilelang`. Provide the target GPU, its driver and a Python environment with TileLang installed. Set `WEYL_TILELANG_PYTHON` to override `python3`. This command compiles the tensor above to CUDA PTX. For ROCm use `--target rocm -o peps.hsaco`.
+
+```sh
+weylc compile --backend tilelang --target cuda --tir-json peps.json -o peps.ptx
+```
+
+For an array of several kernels, select one tensor with a zero-based `--kernel N`. You can also pass `--target cuda` or `--target rocm` directly to `mpo` or `peps` to write both JSON and device code.
 
 ## LLVM AOT
 

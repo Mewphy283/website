@@ -73,8 +73,8 @@ const highlights = [
       {
         title: { zh: '受限的 LLM 调度', en: 'Bounded LLM scheduling' },
         desc: {
-          zh: '系数与展开全部由 Rust 内核计算。LLM 经 MCP 只能设置 Pass 参数，每次运行都可用 weylc replay 离线重放。',
-          en: 'Coefficients and expansions come only from the Rust kernel. Over MCP an LLM can set Pass parameters and nothing else, and every run replays offline with weylc replay.',
+          zh: '通过 MCP 切换文件、查询待证条件并提交调度计划。Rust 内核计算系数，重放时可导出验证结果。',
+          en: 'Use MCP to switch files, inspect obligations and schedule passes. The Rust kernel computes coefficients. Replay exports the verification results.',
         },
         link: '/docs/llm-pass',
       },
@@ -87,10 +87,10 @@ const highlights = [
         link: '/docs/lean-proving',
       },
       {
-        title: { zh: '三种数值后端', en: 'Three numeric backends' },
+        title: { zh: 'CPU 与 GPU 计算', en: 'CPU and GPU execution' },
         desc: {
-          zh: '数值内核由 Cranelift JIT 即时编译、经 wgpu 在 GPU 上运行，或下降到 MLIR 提前编译（weylc compile）。',
-          en: 'Numeric kernels are JIT-compiled with Cranelift, run on the GPU through wgpu, or lowered to MLIR for ahead-of-time compilation (weylc compile).',
+          zh: 'CPU 内核可用 Cranelift 即时编译或 MLIR 提前编译。GPU 计算可用 wgpu，张量收缩还可通过 TileLang 编译到 CUDA 或 ROCm。',
+          en: 'Compile CPU kernels with Cranelift JIT or MLIR AOT. GPU workloads use wgpu, and TileLang can compile tensor contractions for CUDA or ROCm.',
         },
         link: '/docs/llvm-cranelift',
       },

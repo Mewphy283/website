@@ -72,7 +72,16 @@ $$I(\mathbf{a}) = \sum_{\alpha} c_\alpha \, I_\alpha.$$
 
 无标度扇区的积分（由 Symanzik 多项式上的 Lee 判据确定）为零，直接丢弃。生成的积分按复杂度从高到低排列，因此默认消元把最简单的积分留作主积分。
 
-消元（`weyl_num::linear`）在 $\mathbb{Q}$ 上精确进行。主元计划规定列优先级（`pivot_order`）、主元是否按最小填充选取（`minimum_fill`），以及算术运算数、非零元数与系数位数的上限。结果包括主积分列表、消元统计，以及从主积分值到全部积分的 `TirKernel::AffineMap`，标注为 `Exact`：
+可以用 `pivot_order` 列出积分的消元顺序，也可以设置 `pivot_weights`，此时 `pivot_order` 留空。`incidence` 按包含该积分的各行长度之和计分，`complexity` 按指数绝对值之和扣分。分数越低，列优先级越高。
+
+启用 `mlir` 特性后，可在 `laporta10.json` 上离线搜索权重，再将选出的计划交给 `ibp`。`evolve` 将计划写入指定文件，耗时与候选方案的比较结果输出到终端。
+
+```sh
+weylc evolve examples/laporta10.json -o laporta.plan.json
+weylc ibp examples/laporta10.json --plan laporta.plan.json -o reduction.json
+```
+
+消元（`weyl_num::linear`）在 $\mathbb{Q}$ 上精确进行。主元计划规定列优先级、主元是否按最小填充选取（`minimum_fill`），以及算术运算数、非零元数与系数位数的上限。结果包括主积分列表、消元统计，以及从主积分值到全部积分的 `TirKernel::AffineMap`，标注为 `Exact`：
 
 ```console
 $ weylc ibp examples/tadpole_ibp.json -o reduction.json --kernels kernels.json \

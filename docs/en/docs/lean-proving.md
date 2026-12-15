@@ -243,6 +243,9 @@ The two-sided comparison runs only on tiny lattices—the smallest cylinder for 
 
 | File | Content |
 | --- | --- |
+| `BoundaryDisk.lean` | `sector_character` gives the character formula for a disk boundary sector |
+| `Condensation.lean` | `compression_injective` and `channel_dimension` address endpoint operator compression and the dimension of the condensation channel space |
+| `DoubleFusion.lean` | `decomposition` splits a finite-dimensional representation of the quantum double into a direct sum of simple subrepresentations |
 | `Twisted.lean` | For every abelian $H$ and 2-cocycle $\mu$, the twisted boundary element satisfies the four boundary conditions (`twisted_boundary`, reachable as a built-in theorem) |
 | `DoubleCoset.lean` | `Sectors.card_sectors`: $\lvert K\backslash G/K\rvert \cdot \lvert K\rvert^2$ counts the triples $(a, b, v)$ with $a v b^{-1} = v$ (Burnside) |
 | `Duality.lean` | Creating/probing duality of $D(G)$ anyons for every finite group: $P^a = \tfrac{\dim a}{\lvert G\rvert} S[M^a]$, $S[M^a] = \sum_b S_{ba} M^b$, and $M^a = \lvert G\rvert \sum_b \overline{S_{ab}}\, P^b / \dim b$ |
