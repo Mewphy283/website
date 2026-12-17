@@ -10,22 +10,26 @@ Gapped boundaries of 2+1D topologically ordered phases are far richer than mere 
 
 ## Classification of Gapped Boundaries: $(K, \omega)$ and Lagrangian Algebras
 
-For an untwisted 2+1D Kitaev quantum double $D(G) \simeq \mathcal{Z}(\mathrm{Vec}_G)$, every gapped boundary to vacuum is classified up to local unitary equivalence by a pair $(K, [\omega])$. Here $K \le G$ is a subgroup (up to conjugacy in $G$) describing the residual unbroken gauge symmetry on the boundary, and $[\omega] \in H^2(K, U(1))$ is a 2-cocycle cohomology class satisfying $\omega(k_1, k_2)\omega(k_1 k_2, k_3) = \omega(k_2, k_3)\omega(k_1, k_2 k_3)$ that specifies a projective 1+1D SPT twist on the boundary.
+Gapped boundaries to vacuum of the untwisted quantum double $D(G) \simeq \mathcal{Z}(\mathrm{Vec}_G)$ are classified by pairs $(K,[\omega])$ up to simultaneous $G$-conjugation. Here $K \le G$ and $[\omega] \in H^2(K,U(1))$. Once we choose a representative $K$ of a subgroup conjugacy class, the normalizer $N_G(K)$ still acts on the cohomology classes. Each orbit gives one label.
 
-Equivalently, each $(K, \omega)$ determines a **Lagrangian algebra** $\mathcal{A}(K, \omega) = \bigoplus_{a \in \mathcal{I}} n_a(K, \omega) \, a$ in $D(G)$ with $\sum_a n_a d_a = |G|$ and a **module category** $\mathcal{M}(K, \omega) \simeq \mathrm{Vec}_G^{(K, \omega)}$ over $\mathrm{Vec}_G$.
+Each label determines an indecomposable $\mathrm{Vec}_G$-module category $\mathcal{M}(K,\omega)$ and a **Lagrangian algebra** $\mathcal{A}(K,\omega)$ in $D(G)$. Its underlying object decomposes as $\bigoplus_a n_a(K,\omega)\,a$ with $\sum_a n_a d_a=|G|$. The multiplicities describe this decomposition. The algebra also carries multiplication and unit morphisms. See [Davydov–Simmons, Corollary 2.21 and §3](https://arxiv.org/abs/1603.04650).
 
-| Bulk Phase $D(G)$ | Subgroup $K$ | $H^2(K, U(1))$ | Lagrangian Algebra $\mathcal{A}(K, \omega)$ | Physical Boundary Type |
+| Bulk Phase $D(G)$ | Subgroup $K$ | $H^2(K, U(1))$ | Underlying Object of $\mathcal{A}(K, \omega)$ or Number of Algebras | Physical Boundary Type |
 | --- | --- | --- | --- | --- |
-| $D(\mathbb{Z}_2)$ | $K = \mathbb{Z}_2$ | Trivial | $1 \oplus e$ | Rough ($e$-condensed, unbroken $\mathbb{Z}_2$) |
-| $D(\mathbb{Z}_2)$ | $K = \{1\}$ | Trivial | $1 \oplus m$ | Smooth ($m$-condensed, $\mathbb{Z}_2 \to \{1\}$ SSB) |
-| $D(S_3)$ | $\{1\}, \mathbb{Z}_2, \mathbb{Z}_3, S_3$ | All trivial | 4 algebras ($\dim = 6$) | Pure magnetic, partial SSB, mixed, pure electric |
+| $D(\mathbb{Z}_2)$ | $K = \{1\}$ | Trivial | $1 \oplus e$ | Rough (pure electric charge condensate, $\mathbb{Z}_2 \to \{1\}$ SSB) |
+| $D(\mathbb{Z}_2)$ | $K = \mathbb{Z}_2$ | Trivial | $1 \oplus m$ | Smooth (pure magnetic flux condensate, unbroken $\mathbb{Z}_2$) |
+| $D(S_3)$ | $\{1\}, \mathbb{Z}_2, \mathbb{Z}_3, S_3$ | All trivial | 4 algebras of dimension $6$ | Pure electric, mixed (partial SSB), mixed, pure magnetic, respectively |
 | $D(\mathbb{Z}_2 \times \mathbb{Z}_2)$ | $K = \mathbb{Z}_2 \times \mathbb{Z}_2$ | $\mathbb{Z}_2$ ($\omega_0, \omega_1$) | 2 distinct algebras for same $K$ | Trivial vs. twisted cluster-state SPT boundary |
 
 On a finite cylinder with left boundary $(K, \omega)$ and right boundary $(K', \omega')$, the ground-state degeneracy is determined directly by the inner product of Lagrangian multiplicity vectors:
 
 $$\mathrm{GSD}(K, \omega;\, K', \omega') = \sum_{a \in \mathcal{I}} n_a(K, \omega) \, n_a(K', \omega').$$
 
-For pure SSB boundaries with trivial cocycles ($\omega = \omega' = 1$), this reduces to the double-coset count $|K \backslash G / K'|$.
+For trivial boundary cocycles ($\omega = \omega' = 1$), each double coset contributes one state per irreducible representation of its stabilizer.
+
+$$\mathrm{GSD}_{\mathrm{cyl}}(K,K') = \sum_{[x]\in K\backslash G/K'} \left|\operatorname{Irr}(K\cap xK'x^{-1})\right|.$$
+
+Equivalently, count conjugacy classes in each stabilizer. Restricting to trivial holonomy ($h=e$) keeps just the identity class in each, giving $|K\backslash G/K'|$. The full cylinder degeneracy is strictly larger whenever any stabilizer is nontrivial.
 
 ## Rough vs. Smooth Boundaries of the Toric Code
 
@@ -109,14 +113,16 @@ Run `weylc run examples/ribbon_composition.weyl` to apply the same subgroup proj
 
 ### Concrete $D(S_3)$ Cylinder Degeneracy Matrix
 
-On a cylinder with $D(S_3)$ bulk and boundary subgroups $K, K' \in \{\{1\}, \mathbb{Z}_2, \mathbb{Z}_3, S_3\}$, `check all claims for G = S₃, K ∈ subgroups(S₃)` verifies that $\sum_a n_a(K) n_a(K') = |K \backslash S_3 / K'|$ across all 16 pairs:
+For the four boundary types of $D(S_3)$, take the dot product of the multiplicity vectors of the objects in the column headings to obtain $\mathrm{GSD}_{\mathrm{cyl}}(K,K') = \sum_a n_a(K)n_a(K')$.
 
 | Left $K$ \ Right $K'$ | $\{1\}$ ($1 \oplus B \oplus 2C$) | $\mathbb{Z}_2$ ($1 \oplus C \oplus D$) | $\mathbb{Z}_3$ ($1 \oplus B \oplus 2F$) | $S_3$ ($1 \oplus D \oplus F$) |
 | --- | --- | --- | --- | --- |
 | $\{1\}$ | $6$ | $3$ | $2$ | $1$ |
-| $\mathbb{Z}_2$ | $3$ | $2$ | $1$ | $2$ |
-| $\mathbb{Z}_3$ | $2$ | $1$ | $2$ | $3$ |
-| $S_3$ | $1$ | $2$ | $3$ | $6$ |
+| $\mathbb{Z}_2$ | $3$ | $3$ | $1$ | $2$ |
+| $\mathbb{Z}_3$ | $2$ | $1$ | $6$ | $3$ |
+| $S_3$ | $1$ | $2$ | $3$ | $3$ |
+
+The diagonal is $(6,3,6,3)$. Counting only double cosets gives $(6,2,2,1)$. For instance, with $S_3$ at both ends the single double coset has stabilizer $S_3$, which has three irreducible representations.
 
 ## Bulk-to-Boundary Functors & Domain Walls (Folding Trick)
 
@@ -124,7 +130,7 @@ When a bulk anyon $a \in \mathcal{C}$ approaches a gapped boundary $\partial \La
 
 $$F_{\mathcal{A}} : \mathcal{C} \longrightarrow \mathcal{C}_{\mathcal{A}} \simeq \mathrm{Fun}_{\mathrm{Vec}_G}(\mathcal{M}, \mathcal{M}),$$
 
-where $\mathcal{C}_{\mathcal{A}}$ is the fusion category of boundary excitations (for $D(G)$ with $K = G$, $\mathcal{C}_{\mathcal{A}} \simeq \mathrm{Vec}_G$; for $K = \{1\}$, $\mathcal{C}_{\mathcal{A}} \simeq \mathrm{Rep}(G)$). Anyons with $n_a > 0$ map to a direct sum containing the trivial boundary excitation $\mathbf{1}_\partial$ with multiplicity $n_a$—meaning they can terminate on the boundary without creating a local energy cost.
+where $\mathcal{C}_{\mathcal{A}}$ is the fusion category of boundary excitations. For $D(G)$, the boundary with $K = \{1\}$ gives $\mathcal{C}_{\mathcal{A}} \simeq \mathrm{Vec}_G$. The boundary with $K = G$ and trivial twist gives $\mathcal{C}_{\mathcal{A}} \simeq \mathrm{Rep}(G)$. The trivial boundary excitation $\mathbf{1}_\partial$ occurs in $F_{\mathcal{A}}(a)$ with multiplicity $n_a$, so an anyon $a$ with $n_a > 0$ can terminate at the boundary.
 
 ### Transparent & Non-Invertible Domain Walls via Folding
 
@@ -146,7 +152,9 @@ In the tensor-network formulation of 2+1D topological order, fixed-point ground 
 
 $$\sum_{\alpha'\beta'} (O_g)_{\alpha\beta,\alpha'\beta'} A^s_{\alpha'\beta'\gamma\delta} = \sum_{\gamma'\delta'} A^s_{\alpha\beta\gamma'\delta'} (O_g)_{\gamma'\delta',\gamma\delta},$$
 
-where the virtual symmetry algebra is $\mathbb{C}[G]$ for untwisted $D(G)$ (or the twisted group algebra / fusion category MPO algebra for general string-net models). Terminating the PEPS on a gapped boundary $(K, \omega)$ attaches a 1D boundary Matrix Product State (MPS) whose virtual bond transforms as a projective representation of $K$ with 2-cocycle $\omega$, realizing the boundary module category directly at the tensor level. On a finite cylinder between boundaries $K$ and $K'$, exact contraction over flat pairs $(x, h)$ gives the full $D(G)$ cylinder degeneracy (including stabilizer sectors), while restricting to $h = e$ isolates the double-coset rank $|K \backslash G / K'|$.
+where the virtual symmetry algebra is $\mathbb{C}[G]$ for untwisted $D(G)$ (or the twisted group algebra / fusion category MPO algebra for general string-net models).
+
+Terminating the PEPS on a gapped boundary $(K, \omega)$ attaches a 1D boundary Matrix Product State (MPS) whose virtual bond transforms as a projective representation of $K$ with 2-cocycle $\omega$, realizing the boundary module category directly at the tensor level. For trivial cocycles on both cylinder boundaries $K$ and $K'$, the unweighted count of gauge orbits of flat pairs $(x, h)$ gives the full $D(G)$ cylinder degeneracy (including stabilizer sectors), while restricting to $h = e$ isolates the double-coset rank $|K \backslash G / K'|$.
 
 `weyl-topo` implements sparse typed-leg exact tensors over $\mathbb{Q}(\zeta_n)$ (`tensor.rs`, `peps.rs`, `lu.rs`), closing the full loop across string-net Hamiltonians, $H^3$ cohomology, and finite-depth local unitary (LU) witnesses (`examples/string_net_peps_mpo.weyl`):
 
@@ -179,20 +187,13 @@ For both Abelian stabilizer boundaries and non-Abelian `Qudit<G>` boundaries, We
 | Commuting projectors | `T-Comm` | Exact commutator $[a, b] = 0$ on overlap $s$ in $O(\|G\|^{2s})$ time (independent of $L$); checks $P^2 = P$ | `E0413` (non-commuting $H_0$), `E0371` (`Ungraded` mismatch) |
 | Boundary excitation fusion | `T-Bdy` | Computes absorbed multiplicity vector $n^\partial_a$ from boundary ribbon quotient module vs. constructive $(K, \omega)$ table | `E0372` (invalid `LagAlg`), `E0373` (microscopic $n^\partial \neq n$) |
 
-When a boundary specification fails any of these checks, `weylc check` pinpoints the algebraic obstruction before lowering to numerical or symbolic solvers:
+If `K` is the only declared subgroup and a condensation claim uses `𝒜(J)`, `gauge_model` emits the following `E0372` message.
 
-```bash
-error[E0372]: claimed Lagrangian algebra is not in the constructive (K, ω) enumeration of D(S₃)
-  --> bad_s3_bdy.weyl:26:8
-   |  claim ∂Λ condenses (1 ⊕ 2 B ⊕ C ⊕ D) : Lagrangian algebra of 𝒞
-   |  multiplicity vector satisfies dim = 6 but fails modular invariance (S·n ≠ n)
-   = help: valid Lagrangian algebras of D(S₃) are {1⊕B⊕2C, 1⊕C⊕D, 1⊕B⊕2F, 1⊕D⊕F}
-
-warning[W0376]: `solve` returned a 1-dimensional component of Ribbon(G) projectors
-  --> ribbon_boundary.weyl:6:1
-   |  component #2 has dim = 1 (continuous gauge family under residual conjugation)
-   = help: add or widen `modulo G` if gauge-equivalent projectors should be quotiented
+```text
+error[E0372]: `J` is not a declared subgroup, so `𝒜(J)` is not one of the algebras built from (H, ω)
 ```
+
+Dimension provides a separate check. In $D(S_3)$ the object $1 \oplus 2B \oplus C \oplus D$ has dimension $1+2\cdot 1+2+3=8$, exceeding the required Lagrangian dimension of $6$.
 
 ::: tip Finite Check + General Proof Pipeline
 In `quantum_double_boundary.weyl`, `check all claims for G = S₃, K ∈ subgroups(S₃)` verifies every projector, commutator, and cylinder GSD on the concrete group $S_3$ in `weyl-topo` + `weyl-canonical`, while `theorem for all G, K : [A_v^K, T_l^K] = 0` first runs bounded falsification on $\{ \mathbb{Z}_2, S_3, D_4 \}$ and then dispatches the universally quantified identity to the Lean 4 theorem backend.

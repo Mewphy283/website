@@ -59,7 +59,7 @@ $$S_{([g],\pi),([h],\sigma)} = \frac{1}{|G|} \sum_{\substack{g' \in [g],\, h' \i
 
 $$F_\rho^{h_1, g_1} F_\rho^{h_2, g_2} = \delta_{g_1, g_2}\, F_\rho^{h_1 h_2, g_1}, \qquad F_{\rho_1 \rho_2}^{h, g} = \sum_{k \in G} F_{\rho_1}^{h, k} \, F_{\rho_2}^{k^{-1} h k,\, k^{-1} g}.$$
 
-由子群 $K \le G$（及 2-cocycle $\mu \in H^2(K, U(1))$）分类的有能隙边界 $\partial\Lambda$ 将边界项替换为 $A_v^K$ 与 $T_l^K$。在 `.weyl` 中，对任意有限群的通用模型写法简洁明了：
+下面的边界投影子 $A_v^K$ 与 $T_l^K$ 实现子群 $K \le G$ 对应的 $(K,1)$ 边界，其中边界 2-上闭链平凡。
 
 ```weyl
 model  quantum double D(G) with a gapped boundary of type K
@@ -103,7 +103,7 @@ theorem for all G, K :  [A_v^K, T_l^K] = 0
 
 ## 反解 `Ribbon(G)` 边界代数（`solve`）
 
-从一致性条件第一性原理反解全部有能隙边界，由 `solve` 在分圆域 $\mathbb{Q}(\zeta_n)$ 上求完整代数簇：
+`solve` 在分圆域 $\mathbb{Q}(\zeta_n)$ 上求解下列四个标量系数一致性方程。求解器报告完备时，已列出这些方程的全部解（按 $G$ 共轭分轨）。这个完备性结论不能推及任意非阿贝尔群的范畴有能隙边界分类。
 
 ```weyl
 model  boundaries of the quantum double D(G) from the consistency conditions

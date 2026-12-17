@@ -220,10 +220,10 @@ define 𝒰_B ≔ condense {1 ⊕ B} in 𝒞
 claim  𝒰_B = D(ℤ₃)                     -- D(S₃) / {1, B} ≅ D(ℤ₃), 𝒟 = 6 / 2 = 3
 
 -- All four Lagrangian algebras of D(S₃), each with dim(𝒜) = 6 = 𝒟
-claim  1 ⊕ B ⊕ 2 C : Lagrangian algebra of 𝒞   -- K = {1}   (smooth / magnetic-like)
+claim  1 ⊕ B ⊕ 2 C : Lagrangian algebra of 𝒞   -- K = {1}   (rough / pure electric)
 claim  1 ⊕ C ⊕ D   : Lagrangian algebra of 𝒞   -- K = ℤ₂    (partial SSB)
 claim  1 ⊕ B ⊕ 2 F : Lagrangian algebra of 𝒞   -- K = ℤ₃    (electric-magnetic mixed)
-claim  1 ⊕ D ⊕ F   : Lagrangian algebra of 𝒞   -- K = S₃    (rough / electric-like)
+claim  1 ⊕ D ⊕ F   : Lagrangian algebra of 𝒞   -- K = S₃    (smooth / pure magnetic)
 ```
 
 Notice the non-trivial multiplicity $n_C = 2$ in $\mathcal{A}_{\{1\}} = 1 \oplus B \oplus 2 C$: because $d_C = 2$, $\dim(\mathcal{A}_{\{1\}}) = 1 + 1 + 2 \times 2 = 6 = \mathcal{D}$. Under $\mathcal{A} = 1 \oplus B$, the 2-dimensional anyon $C$ ($B \times C = C$) splits into two Abelian anyons of $D(\mathbb{Z}_3)$, while the 3-dimensional flux anyons $D, E$ are confined.
@@ -270,7 +270,7 @@ pub struct LagAlg {
 
 | Static Check | Algorithm in `weyl-topo` | Complexity | Lattice-Size Dependent? |
 | --- | --- | --- | --- |
-| Abelian Lagrangian check (`Lagrangian<T>`) | Verify $|L|^2 = |A|$ and $\theta|_L = 1$ | $O(\|L\|)$ | No |
+| Abelian Lagrangian check (`Lagrangian<T>`) | Verify $\|L\|^2 = \|A\|$ and $\theta\|_L = 1$ | $O(\|L\|)$ | No |
 | Non-Abelian `LagAlg<T>` enumeration | Enumerate $(K, \omega)$ up to conjugacy + $H^2(K, U(1))$ | $O(\|\mathrm{Sub}(G)\| \cdot \|H^2\|)$ | No |
 | 3-cocycle verification ($\delta \omega = 1$) | Bounded exhaustive table check over $G^4$ | $O(\|G\|^4)$ | No |
 | Fixed-point condensation (`T-Bdy`) | Boundary stabilizer centralizer quotient on representative cells | $O(C \cdot K \cdot R^d)$ | No |

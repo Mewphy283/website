@@ -59,7 +59,7 @@ On an oriented lattice $\Lambda$ with $\mathbb{C}[G]$ on each edge, the bulk Ham
 
 $$F_\rho^{h_1, g_1} F_\rho^{h_2, g_2} = \delta_{g_1, g_2}\, F_\rho^{h_1 h_2, g_1}, \qquad F_{\rho_1 \rho_2}^{h, g} = \sum_{k \in G} F_{\rho_1}^{h, k} \, F_{\rho_2}^{k^{-1} h k,\, k^{-1} g}.$$
 
-A gapped boundary $\partial\Lambda$ classified by a subgroup $K \le G$ (and 2-cocycle $\mu \in H^2(K, U(1))$) replaces the boundary terms with $A_v^K$ and $T_l^K$. In `.weyl`, the entire group-generic model is written cleanly without matrix indices:
+The boundary projectors $A_v^K$ and $T_l^K$ below realize the boundary $(K,1)$ for a subgroup $K \le G$ with trivial boundary 2-cocycle.
 
 ```weyl
 model  quantum double D(G) with a gapped boundary of type K
@@ -103,7 +103,7 @@ A `check` directive evaluates exact operator algebra on `Qudit<G>` for concrete 
 
 ## Solving `Ribbon(G)` Boundary Algebras (`solve`)
 
-To discover all consistent gapped boundaries from first principles, Weyl's `solve` solves polynomial consistency equations over the cyclotomic field $\mathbb{Q}(\zeta_n)$:
+`solve` works over $\mathbb{Q}(\zeta_n)$ with scalar ribbon coefficients. A complete result lists all solutions of the four consistency equations below, grouped into $G$-conjugacy orbits. Completeness for these equations does not establish a categorical classification of gapped boundaries for arbitrary non-Abelian groups.
 
 ```weyl
 model  boundaries of the quantum double D(G) from the consistency conditions

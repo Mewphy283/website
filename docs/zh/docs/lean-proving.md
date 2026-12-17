@@ -248,9 +248,9 @@ structure Lattice.WellFormed (Λ : Lattice V E P) : Prop where
 | `DoubleFusion.lean` | `decomposition` 将量子双的有限维表示分解为简单子表示的直和 |
 | `Twisted.lean` | 对任意阿贝尔子群 $H$ 与 2-上闭链 $\mu$，扭曲边界元满足四条边界条件（`twisted_boundary`，可作为内置定理调用） |
 | `DoubleCoset.lean` | `Sectors.card_sectors`：$\lvert K\backslash G/K\rvert \cdot \lvert K\rvert^2$ 等于满足 $a v b^{-1} = v$ 的三元组 $(a, b, v)$ 的个数（Burnside） |
-| `Duality.lean` | 对任意有限群，$D(G)$ 任意子的产生/探测对偶：$P^a = \tfrac{\dim a}{\lvert G\rvert} S[M^a]$、$S[M^a] = \sum_b S_{ba} M^b$、$M^a = \lvert G\rvert \sum_b \overline{S_{ab}}\, P^b / \dim b$ |
+| `Duality.lean` | 对任意有限群，$D(G)$ 任意子的闭合带状算符对内部指标取迹后的产生/探测对偶：$P^a = \tfrac{\dim a}{\lvert G\rvert} S[M^a]$、$S[M^a] = \sum_b S_{ba} M^b$、$M^a = \lvert G\rvert \sum_b \overline{S_{ab}}\, P^b / \dim b$ |
 
-`Duality.lean` 把中心化子特征标的列正交性作为假设（Mathlib 只有行正交归一），因此其中的特征标是满足标准性质的抽象函数，而不是 Mathlib 的 `FDRep` 特征标。它还证明了右端 $\lvert G\rvert \sum_b \overline{S_{ab}}\, S[M^b]$ 等于 $\lvert G\rvert\, M^a$，所以逆关系的这种写法只对平凡群成立。
+`Duality.lean` 先用抽象接口 `DoubleCharacters` 证明取迹后的对偶关系，其中列正交性是接口条件之一。`CentralizerCharacters.toDouble` 再从行正交归一的中心化子特征标表推出列正交性，构造出满足该接口的特征标族。式 (68) 印出的第一种逆关系右端 $\lvert G\rvert \sum_b \overline{S_{ab}}\, S[M^b]$ 等于 $\lvert G\rvert\,M^a$，多了因子 $\lvert G\rvert$，因此这种写法只对平凡群成立。
 
 ::: tip 与误差格的边界
 `weyl-lean` 仅接受 `Exact` 层的精确代数命题（任何含 `Trunc` 或 `Epi` 标签的表达式在进入 `theorem` 时即被类型检查器拒绝）。有限群实例通过第 1 步也绝不会把“在 $\{S_3, D_4, Q_8, A_4\}$ 上成立”晋升为全称定理——唯有通过第 4 步 Lean 内核审计的证明才具有全称效力。

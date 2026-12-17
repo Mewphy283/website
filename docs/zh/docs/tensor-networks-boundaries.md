@@ -10,22 +10,26 @@ order: 8
 
 ## 有能隙边界分类：$(K, \omega)$ 与 Lagrangian 代数
 
-对无扭曲的 2+1 维 Kitaev 量子双 $D(G) \simeq \mathcal{Z}(\mathrm{Vec}_G)$，通向真空的有能隙边界在局域幺正等价下由子群–上闭链对 $(K, [\omega])$ 完备分类：其中 $K \le G$（取共轭类代表）是边界上未破缺的剩余规范对称性子群，而 $[\omega] \in H^2(K, U(1))$ 是满足 $\omega(k_1, k_2)\omega(k_1 k_2, k_3) = \omega(k_2, k_3)\omega(k_1, k_2 k_3)$ 的 2-上闭链上同调类，刻画边界上的 1+1 维投影 SPT 扭曲。
+无扭曲量子双 $D(G) \simeq \mathcal{Z}(\mathrm{Vec}_G)$ 到真空的有能隙边界由二元组 $(K,[\omega])$ 在 $G$ 同时共轭下的轨道分类。这里 $K \le G$，$[\omega] \in H^2(K,U(1))$。选定子群共轭类的代表 $K$ 后，还需将相差正规化子 $N_G(K)$ 作用的上同调类视为同一标记。
 
-等价地，每个 $(K, \omega)$ 唯一决定 $D(G)$ 中的一个 **Lagrangian 代数** $\mathcal{A}(K, \omega) = \bigoplus_{a \in \mathcal{I}} n_a(K, \omega) \, a$（满足 $\sum_a n_a d_a = |G|$），以及 $\mathrm{Vec}_G$ 上的一个**模范畴** $\mathcal{M}(K, \omega) \simeq \mathrm{Vec}_G^{(K, \omega)}$。
+每个标记对应一个 $\mathrm{Vec}_G$ 上的不可分解模范畴 $\mathcal{M}(K,\omega)$，以及 $D(G)$ 中的一个 **Lagrangian 代数** $\mathcal{A}(K,\omega)$。其底层对象分解为 $\bigoplus_a n_a(K,\omega)\,a$，满足 $\sum_a n_a d_a=|G|$。重数只描述对象的分解，代数结构还包含乘法和单位态射。参见 [Davydov–Simmons，推论 2.21 与第 3 节](https://arxiv.org/abs/1603.04650)。
 
-| 体相 $D(G)$ | 子群 $K$ | $H^2(K, U(1))$ | Lagrangian 代数 $\mathcal{A}(K, \omega)$ | 物理边界类型 |
+| 体相 $D(G)$ | 子群 $K$ | $H^2(K, U(1))$ | $\mathcal{A}(K, \omega)$ 的底层对象或代数个数 | 物理边界类型 |
 | --- | --- | --- | --- | --- |
-| $D(\mathbb{Z}_2)$ | $K = \mathbb{Z}_2$ | 平凡 | $1 \oplus e$ | 粗糙边界（$e$ 凝聚，$\mathbb{Z}_2$ 未破缺） |
-| $D(\mathbb{Z}_2)$ | $K = \{1\}$ | 平凡 | $1 \oplus m$ | 光滑边界（$m$ 凝聚，$\mathbb{Z}_2 \to \{1\}$ SSB） |
-| $D(S_3)$ | $\{1\}, \mathbb{Z}_2, \mathbb{Z}_3, S_3$ | 均平凡 | 4 个代数（维数均为 $6$） | 纯磁型、部分 SSB、电磁混合型、纯电型 |
+| $D(\mathbb{Z}_2)$ | $K = \{1\}$ | 平凡 | $1 \oplus e$ | 粗糙边界（纯电荷凝聚，$\mathbb{Z}_2 \to \{1\}$ 自发对称破缺） |
+| $D(\mathbb{Z}_2)$ | $K = \mathbb{Z}_2$ | 平凡 | $1 \oplus m$ | 光滑边界（纯磁通凝聚，$\mathbb{Z}_2$ 未破缺） |
+| $D(S_3)$ | $\{1\}, \mathbb{Z}_2, \mathbb{Z}_3, S_3$ | 均平凡 | 4 个代数（维数均为 $6$） | 依次为纯电型、混合型（部分对称破缺）、混合型、纯磁型 |
 | $D(\mathbb{Z}_2 \times \mathbb{Z}_2)$ | $K = \mathbb{Z}_2 \times \mathbb{Z}_2$ | $\mathbb{Z}_2$（$\omega_0, \omega_1$） | 同一 $K$ 对应 2 个不同代数 | 平凡边界 vs. 扭曲簇态 SPT 边界 |
 
 在左边界为 $(K, \omega)$、右边界为 $(K', \omega')$ 的有限柱面上，基态简并度直接由两条边界的 Lagrangian 重数向量内积给出：
 
 $$\mathrm{GSD}(K, \omega;\, K', \omega') = \sum_{a \in \mathcal{I}} n_a(K, \omega) \, n_a(K', \omega').$$
 
-当上闭链均平凡（$\omega = \omega' = 1$，纯 SSB 边界）时，该式精确化简为双陪集个数 $|K \backslash G / K'|$。
+当两端的边界上闭链均平凡（$\omega = \omega' = 1$）时，每个双陪集的贡献等于其稳定子的不可约表示数。
+
+$$\mathrm{GSD}_{\mathrm{cyl}}(K,K') = \sum_{[x]\in K\backslash G/K'} \left|\operatorname{Irr}(K\cap xK'x^{-1})\right|.$$
+
+等价地，可以数稳定子中的共轭类。只保留绕柱面一周的群元为单位元（$h=e$）的扇区时，每个双陪集恰贡献一个态，得到 $|K\backslash G/K'|$。只要有一个稳定子非平凡，完整的柱面简并度就严格大于这个数。
 
 ## Toric Code 的粗糙边界与光滑边界
 
@@ -109,14 +113,16 @@ solve for a such that  a a = a,  a Ω = Ω,  S[a] = a,  T[a] = a   modulo G   fo
 
 ### $D(S_3)$ 柱面基态简并度矩阵
 
-对体相为 $D(S_3)$、左右边界子群取 $K, K' \in \{\{1\}, \mathbb{Z}_2, \mathbb{Z}_3, S_3\}$ 的柱面，`check all claims for G = S₃, K ∈ subgroups(S₃)` 会在全部 16 组边界配对上精确核验 $\sum_a n_a(K) n_a(K') = |K \backslash S_3 / K'|$：
+对 $D(S_3)$ 的四类边界，取表头中两个凝聚对象的重数向量做内积，即得 $\mathrm{GSD}_{\mathrm{cyl}}(K,K') = \sum_a n_a(K)n_a(K')$。
 
 | 左边界 $K$ \ 右边界 $K'$ | $\{1\}$（$1 \oplus B \oplus 2C$） | $\mathbb{Z}_2$（$1 \oplus C \oplus D$） | $\mathbb{Z}_3$（$1 \oplus B \oplus 2F$） | $S_3$（$1 \oplus D \oplus F$） |
 | --- | --- | --- | --- | --- |
 | $\{1\}$ | $6$ | $3$ | $2$ | $1$ |
-| $\mathbb{Z}_2$ | $3$ | $2$ | $1$ | $2$ |
-| $\mathbb{Z}_3$ | $2$ | $1$ | $2$ | $3$ |
-| $S_3$ | $1$ | $2$ | $3$ | $6$ |
+| $\mathbb{Z}_2$ | $3$ | $3$ | $1$ | $2$ |
+| $\mathbb{Z}_3$ | $2$ | $1$ | $6$ | $3$ |
+| $S_3$ | $1$ | $2$ | $3$ | $3$ |
+
+完整简并度的对角元为 $(6,3,6,3)$，仅计双陪集则为 $(6,2,2,1)$。例如，两端都取 $S_3$ 时，唯一双陪集的稳定子是 $S_3$，它有三个不可约表示。
 
 ## 体–边凝聚函子与畴壁（折叠技巧）
 
@@ -124,7 +130,7 @@ solve for a such that  a a = a,  a Ω = Ω,  S[a] = a,  T[a] = a   modulo G   fo
 
 $$F_{\mathcal{A}} : \mathcal{C} \longrightarrow \mathcal{C}_{\mathcal{A}} \simeq \mathrm{Fun}_{\mathrm{Vec}_G}(\mathcal{M}, \mathcal{M}),$$
 
-其中对 $D(G)$ 的 $K = G$ 边界有 $\mathcal{C}_{\mathcal{A}} \simeq \mathrm{Vec}_G$，对 $K = \{1\}$ 边界有 $\mathcal{C}_{\mathcal{A}} \simeq \mathrm{Rep}(G)$。凡满足 $n_a > 0$ 的任意子，其像中包含重数为 $n_a$ 的平凡边界激发 $\mathbf{1}_\partial$，意味着它可以在边界上无能隙代价地被吸收。
+这里 $\mathcal{C}_{\mathcal{A}}$ 是边界激发的融合范畴。对 $D(G)$，取 $K = \{1\}$ 时有 $\mathcal{C}_{\mathcal{A}} \simeq \mathrm{Vec}_G$，取 $K = G$ 且边界扭曲平凡时有 $\mathcal{C}_{\mathcal{A}} \simeq \mathrm{Rep}(G)$。平凡边界激发 $\mathbf{1}_\partial$ 在 $F_{\mathcal{A}}(a)$ 中的重数为 $n_a$，因此 $n_a > 0$ 时任意子 $a$ 可以在边界上被吸收。
 
 ### 折叠技巧与可逆/不可逆畴壁
 
@@ -148,7 +154,7 @@ $$\sum_{\alpha'\beta'} (O_g)_{\alpha\beta,\alpha'\beta'} A^s_{\alpha'\beta'\gamm
 
 其中无扭曲 $D(G)$ 对应的虚对称代数为群代数 $\mathbb{C}[G]$（一般弦网模型对应融合范畴 MPO 代数）。
 
-在有能隙边界 $(K, \omega)$ 处截断 PEPS，等价于在边界上粘贴一条作为模范畴对象的一维边界矩阵乘积态（MPS），其虚指标键空间按 $K$ 的 $\omega$-投影表示变换。在两条边界 $K$ 与 $K'$ 之间的有限柱面上，对平坦对 $(x, h)$ 精确求秩即可重现完整的 $D(G)$ 柱面基态简并度（含稳定子扇区），而限制到 $h = e$ 则给出双陪集秩 $|K \backslash G / K'|$。
+在有能隙边界 $(K, \omega)$ 处截断 PEPS，等价于在边界上粘贴一条作为模范畴对象的一维边界矩阵乘积态（MPS），其虚指标键空间按 $K$ 的 $\omega$-投影表示变换。当柱面两端 $K$ 与 $K'$ 的边界上闭链均平凡时，对平坦对 $(x, h)$ 的轨道作无权计数即可重现完整的 $D(G)$ 柱面基态简并度（含稳定子扇区），而限制到 $h = e$ 则给出双陪集秩 $|K \backslash G / K'|$。
 
 `weyl-topo` 在 $\mathbb{Q}(\zeta_n)$ 上实现了带类型腿的精确稀疏张量（`tensor.rs`、`peps.rs`、`lu.rs`），将弦网哈密顿量、$H^3$ 上同调与有限深度局域幺正（LU）见证串联成完整闭环（见 `examples/string_net_peps_mpo.weyl`）：
 
@@ -181,20 +187,13 @@ claim  D(ℤ₂) ≁_LU D^ω(ℤ₂)
 | 对易投影子 | `T-Comm` | 在支撑交集 $s$ 上以 $O(\|G\|^{2s})$ 精确计算 $[a,b] = 0$（与 $L$ 无关），并验证 $P^2 = P$ | `E0413`（$H_0$ 不对易）、`E0371`（`Ungraded` 冲突） |
 | 边界激发融合 | `T-Bdy` | 由边界带状商模算出吸收重数 $n^\partial_a$，并与 $(K, \omega)$ 构造性枚举表比对 | `E0372`（非法 `LagAlg`）、`E0373`（微观 $n^\partial \neq n$） |
 
-当边界声明违反上述任一规则时，`weylc check` 在下沉到数值或符号求解器前直接指出代数障碍：
+若只声明了子群 `K`，却在凝聚声明中写了 `𝒜(J)`，`gauge_model` 会给出以下 `E0372` 消息。
 
-```bash
-error[E0372]: claimed Lagrangian algebra is not in the constructive (K, ω) enumeration of D(S₃)
-  --> bad_s3_bdy.weyl:26:8
-   |  claim ∂Λ condenses (1 ⊕ 2 B ⊕ C ⊕ D) : Lagrangian algebra of 𝒞
-   |  multiplicity vector satisfies dim = 6 but fails modular invariance (S·n ≠ n)
-   = help: valid Lagrangian algebras of D(S₃) are {1⊕B⊕2C, 1⊕C⊕D, 1⊕B⊕2F, 1⊕D⊕F}
-
-warning[W0376]: `solve` returned a 1-dimensional component of Ribbon(G) projectors
-  --> ribbon_boundary.weyl:6:1
-   |  component #2 has dim = 1 (continuous gauge family under residual conjugation)
-   = help: add or widen `modulo G` if gauge-equivalent projectors should be quotiented
+```text
+error[E0372]: `J` is not a declared subgroup, so `𝒜(J)` is not one of the algebras built from (H, ω)
 ```
+
+还可以单独检查候选对象的维数。在 $D(S_3)$ 中，$1 \oplus 2B \oplus C \oplus D$ 的维数为 $1+2\cdot 1+2+3=8$，超过 Lagrangian 代数所需的 $6$。
 
 ::: tip 有限实例精确检验 + 一般定理证明流水线
 在 `quantum_double_boundary.weyl` 中，`check all claims for G = S₃, K ∈ subgroups(S₃)` 由 `weyl-topo` 与 `weyl-canonical` 在具体群 $S_3$ 上精确检验所有投影子、对易子与柱面简并度；而 `theorem for all G, K : [A_v^K, T_l^K] = 0` 会先在有限群 $\{\mathbb{Z}_2, S_3, D_4\}$ 上尝试反例证伪，再把全称量化命题交给 Lean 4 定理后端完成一般性证明。

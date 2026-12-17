@@ -198,10 +198,10 @@ define 𝒰_B ≔ condense {1 ⊕ B} in 𝒞
 claim  𝒰_B = D(ℤ₃)                     -- D(S₃) / {1, B} ≅ D(ℤ₃)，总量子维数 6 / 2 = 3
 
 -- D(S₃) 的全部四个 Lagrangian 代数，维数均为 6 = 𝒟
-claim  1 ⊕ B ⊕ 2 C : Lagrangian algebra of 𝒞   -- K = {1}   （光滑 / 磁型）
+claim  1 ⊕ B ⊕ 2 C : Lagrangian algebra of 𝒞   -- K = {1}   （粗糙 / 纯电型）
 claim  1 ⊕ C ⊕ D   : Lagrangian algebra of 𝒞   -- K = ℤ₂    （部分对称破缺）
 claim  1 ⊕ B ⊕ 2 F : Lagrangian algebra of 𝒞   -- K = ℤ₃    （电磁混合型）
-claim  1 ⊕ D ⊕ F   : Lagrangian algebra of 𝒞   -- K = S₃    （粗糙 / 电型）
+claim  1 ⊕ D ⊕ F   : Lagrangian algebra of 𝒞   -- K = S₃    （光滑 / 纯磁型）
 ```
 
 注意 $\mathcal{A}_{\{1\}} = 1 \oplus B \oplus 2 C$ 中出现非平凡重数 $n_C = 2$：因为 $d_C = 2$，总维数 $1 + 1 + 2 \times 2 = 6 = \mathcal{D}$。在 $\mathcal{A} = 1 \oplus B$ 凝聚下，满足 $B \times C = C$ 的二维任意子 $C$ 分裂为 $D(\mathbb{Z}_3)$ 的两个阿贝尔任意子，而三维磁通任意子 $D, E$ 被禁闭。
